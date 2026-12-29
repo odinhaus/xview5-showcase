@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two-way binding · XView5</title>
+<style>
+body{background:#f7f8f6;color:#202b2d;font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:28px 20px}a{color:#226762;text-underline-offset:3px}h1{line-height:1.15;letter-spacing:-.035em}#app{background:white;border:1px solid #d9e1de;border-radius:10px;padding:24px;margin:24px 0}button,input:not([type="checkbox"]),select{font:inherit;border:1px solid #9baea7;border-radius:5px;padding:6px 10px;background:white;color:inherit}button{cursor:pointer;margin:8px 4px 0 0}#app p{margin:12px 0 0}li{margin:6px 0}input:not([type="checkbox"]){max-width:100%;box-sizing:border-box}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #76b8aa;outline-offset:2px}.lead{color:#5b686a}
+</style></head><body>
+<a href="../guide/">← XView5 guide</a><h1>Two-way binding</h1><p class="lead">Type a name. The greeting follows the observable property immediately.</p>
+<div id="app"></div>
+<script type="module">
+  import { Observable, mount } from "../lib/xview5.min.js";
+
+  const model = new Observable({ name: "World" });
+  const view = mount(document.querySelector("#app"), `
+    <label>Name <input value="{name}"></label>
+    <p>Hello, {name}!</p>
+  `, model);
+
+  await view.ready();
+</script>
+<p><a href="https://github.com/odinhaus/xview5-showcase/blob/main/docs/examples/greeting.html">View complete example source</a> · <a href="../#demonstration">Try the directory demo</a></p>
+</body></html>

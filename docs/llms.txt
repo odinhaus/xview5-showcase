@@ -1,0 +1,101 @@
+# XView5 v0.1.0
+
+> A browser-native MVVM binding runtime for ordinary HTML, JavaScript and CSS. One dependency-free ES module (MIT, Copyright 2026 Syliq AI Technologies); no JSX, framework-specific build tool, virtual DOM, or application platform.
+
+This reference describes the released minified artifact, not an unreleased branch. Start here when generating or reviewing XView5 applications.
+
+- [Runtime](https://odinhaus.github.io/xview5-showcase/lib/xview5.min.js)
+- [Programming guide (human-readable)](https://odinhaus.github.io/xview5-showcase/guide/)
+- [Programming guide (Markdown)](https://raw.githubusercontent.com/odinhaus/xview5-showcase/main/GUIDE.md)
+- [Greeting example](https://odinhaus.github.io/xview5-showcase/examples/greeting.html)
+- [Tasks example](https://odinhaus.github.io/xview5-showcase/examples/tasks.html)
+- [Composition example](https://odinhaus.github.io/xview5-showcase/examples/composition.html)
+- [Live directory demo](https://odinhaus.github.io/xview5-showcase/#demonstration)
+- [License](https://odinhaus.github.io/xview5-showcase/lib/LICENSE)
+
+## Minimal application
+
+Download xview5.min.js alongside index.html. Serve over HTTP; load the same resolved runtime URL in every module. Do not install a similarly named package or invent a CDN location.
+
+```html
+<div id="app"></div>
+<script type="module">
+  import { Observable, mount } from "./xview5.min.js";
+  const model = new Observable({ name: "World" });
+  const view = mount(document.querySelector("#app"), `
+    <input value="{name}">
+    <p>Hello, {name}!</p>
+  `, model);
+  await view.ready();
+</script>
+```
+
+## Public exports (complete for 0.1.0)
+
+- Observable: explicit reactive fields, local and path notifications, computed properties.
+- ObservableCollection: iterable reactive collection, occurrence identity, mutation and reconciliation, projections.
+- compile(htmlOrTemplate, base?): compile trusted HTML or a native template into a reusable definition.
+- mount(element, source, model, options?): returns view immediately, borrows model. source may be trusted HTML string, URL string, native template or compiled definition.
+- start(element, source, Model, options?): async owned-model startup, constructs Model(options.services), awaits initialize(), rendering and onMounted(view), onReady(view); invokes dispose() on teardown.
+- Templates: new Templates({limit, load}); load(url, signal) returns markup; get(url, signal?), preload(...urls); cache compiled URL definitions.
+- transaction(fn): synchronous batch of writes, no rollback, no promises.
+- Mapper: new Mapper(fields); map(model, data), mapAsync(model, data, {signal}).
+- watch(model, path, handler): path watch; returns unsubscribe.
+- Scope: new Scope(parent?); add(cleanup), signal, disposed, dispose().
+- Delegate: new Delegate(); subscribe(fn, receiver?), await invoke(...args), dispose(); false stops sequence.
+- latest(): returns async run(task, commit); task receives AbortSignal; run.cancel() cancels active result. Superseded results do not commit.
+
+No React-style hooks, JSX, virtual elements, component registration API, automatic generic Proxy state, or npm package is part of this release.
+
+## Binding grammar
+
+Use ordinary HTML and the following literal XView5 syntax in trusted templates; do not generate arbitrary JavaScript expressions within braces.
+
+- `{name}`, `{customer.name}`: path from current logical context. Single-brace text is text, not HTML.
+- `<input value="{name}">`, `<input type="checkbox" checked="{done}">`: writable form bindings are two-way by default. Other display targets are one-way. Non-checkbox input is generally string.
+- `{name; trigger=blur}`: write on blur; supported form triggers include input, change, enter, blur.
+- `{name; mode=oneWay}` or `mode=twoWay`: explicit direction. Reverse conversion requires an inverse.
+- `{person.name; fallback=Unknown; null=Empty}`: unresolved and explicit null alternatives.
+- `<button onclick="{save}">Save</button>`: dispatches method on current receiver, passing event. Async methods supported; exceptions/rejections route to view.errors/onError. Put logic in JS.
+- `<div x-datacontext="{person}">{name}</div>`: logical context. Missing contexts defer subtree until available.
+- `<li x-repeat="{tasks}">{title}</li>`: clones marked element in each item's context. `x-repeat-inner` repeats children, retains wrapper. Use `<template x-repeat="...">` for multiple roots.
+- `{$0}`: current value (including primitive); `{$index}`, `{$first}`, `{$last}`, `{$count}`: occurrence metadata.
+- `{$parent.name}`, `{$parent(2).name}`, `{$root.name}`, `{$ancestor(Type).name}`, `{$scope(editor).name}`: logical ancestry. Define `x-scope="editor"`.
+- `<x-binding id="label" path="name"></x-binding>`, `{#label}`: lexical named binding; can forward-reference and reuse within a scope; avoid cycles and duplicate ids. Use explicit closing tags.
+- `{amount; converter=Currency({code}, 2)}`: converter with reactive parameters. Register Currency in mount options. Built-ins: And, Or, Not. Converter chain uses `|`. A converter reading member properties needs explicit `observe=amount` (or computed triggers).
+- `<x-binding id="money" from="./format.js" export="money"></x-binding>` then `{price; converter=#money}`: borrowed module export; from is a static trusted URL relative to declaring template. Add create for owned constructor instance; child bindings supply constructor arguments.
+- `<x-view src="{template}" context="{person}"></x-view>`: independently select trusted template and model. Omit context to inherit. Add `shadowed="true"` for open Shadow DOM. URL resolves relative to declaring external template; inline uses document base.
+- `<x-view src="./workspace.html"></x-view>` + module script: standalone host. Template may have `<template x-datacontext="{#workspace}">` and named constructor declaration; host.view and host.ready() expose lifecycle.
+- `x-enabled`, `x-visible`, `x-focus`, `x-scroll`, `x-ref`: native directives. `{$element(search).value}` refers to `x-ref="search"`.
+- Bound attributes, class and style use regular HTML and CSS. Attribute/class/style values are data; validate appropriate values. `{{markup}}` binds trusted HTML recursively; `x-html="{markup}"` inserts trusted raw HTML without further binding.
+
+## State and updates
+
+- Declare all mutable reactive fields with new Observable({ fields }) or property(name, value). A later plain assignment to an undeclared field does not notify. Use nested Observables for reactive child edits; plain nested objects are not automatically observable. A missing write target disables a two-way field; declare the leaf with property(name, undefined) if needed.
+- computed(name, triggers, getter, {cache: true}?) takes explicit dependency paths. Example: model.computed("remaining", ["tasks.[*].done"], () => [...model.tasks].filter(t => !t.done).length). Keep getters pure and dependencies acyclic.
+- listen(name, callback) and subscribe(path, callback) return unsubscribe functions. subscribe follows replaced parents and collection member paths with [*]. raise(name) manually notifies external changes.
+- ObservableCollection([...]) supports iteration, length, at(i), push, pop, splice, clear, replaceAt(i, value), move(from, to), sort(compare), reset(items). Do not mutate internal arrays or assign indexed properties. Keep collection instances stable where appropriate.
+- Collection occurrence identity is intrinsic, including duplicate values. move preserves surviving DOM ranges; reset recreates them. Do not invent an x-key directive.
+- Use list.reconcile(incoming, "id", (data, old) => (old ?? new Observable()).map(data)) for stable refreshes; return the same object to retain its occurrence. Incoming and existing items need unique non-null stable ids. Removed model ownership remains with the application.
+- Use transaction(() => {...}) or list.batch(list => {...}) for synchronous multi-write batches. Do not use async callbacks. Await I/O first. Exceptions do not roll back earlier writes.
+- list.project(predicate, paths) gives a live read-only-by-convention filtered collection; list.observeItems(paths, callback) yields teardown. Dispose projections and unsubscribe your own observers when finished.
+- model.map(data, fields) patches; Mapper supports typed child and item rules, conversion, defaults and keyed collections. Schema does not filter unknown fields: allowlist incoming data. model.snapshot() returns writable plain data, model.clone() copies data using compatible constructors; not ownership or service state. mapAsync awaits data/accessors; superseded or disposed targets do not receive late writes.
+
+## Lifecycle, integration, and errors
+
+- Mount options: converters (name -> synchronous fn or {modelToView, viewToModel}), directives (x-name -> function/descriptor), templates (Templates instance), onError(error, {phase,target}), inspect, shadow.
+- A two-way converter needs viewToModel; use RangeError for invalid converted input. Custom directive receives {element,value,previousValue,context,view,scope,signal}; register teardown or return cleanup. Hooks may be mounted, updated, disposed.
+- Mount returns view immediately. await view.ready() waits for active templates, dependency setup and scheduled render work. await view.flush() drains scheduled synchronous render work. Neither waits for unrelated I/O, layout or paint; avoid arbitrary timers. Inside lifecycle hooks use flush rather than ready to avoid self-wait.
+- Use view.errors after ready; handle synchronous mount/compile failures and rejected start calls. onError does not remove errors from view.errors. view.diagnostics() gives counts (subscriptions is shared binding listener pairs, not all resource types). view.refs is top-frame refs. inspect:true exposes element context getters only for development.
+- view.dispose() releases owned mounted nodes, subscriptions, directives and resources. A supplied mount model is borrowed, so do not assume it is disposed. start and x-binding create own instances. Use view.scope.add(unsubscribe) for application cleanup when the view owns it. A standalone x-view unloads on removal after a microtask.
+- Never accept untrusted input as HTML or a module/template URL. Use normal text bindings for untrusted strings. Presentation gating is not authorization; services enforce permissions. No persistence, network framework, authentication or routing is supplied.
+
+## Suggested validation for generated applications
+
+1. Serve the application over HTTP using the exact published ES module. Run the example matching the feature.
+2. Test initial render (ready), a model-to-view change (flush), and form write-back. Inspect view.errors.
+3. For repeats test insertion, move, removal, duplicate values, reset and keyed refresh; compare references for surviving DOM rows. For composed templates test switching sources/context and retained model state.
+4. Test a late/missing binding path, explicit dependencies and async failure/cancellation where relevant.
+5. Dispose the view and assert its mount is empty and owned listeners are released. Separately clean shared model/application-owned resources.
+
+Release qualification: Node state/reactivity and Chromium regression tests against the minified artifact. Firefox/WebKit not qualified for this artifact. Benchmark results on the case study belong to earlier measured builds, not minified-release certification. Use the examples and actual artifact as ground truth; if a feature is not documented, test it rather than inventing syntax.

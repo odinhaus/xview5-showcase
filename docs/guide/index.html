@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>XView5 programming guide</title><style>body{margin:0;background:#f7f8f6;color:#202b2d;font:15px/1.65 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}a{color:#226762;text-underline-offset:3px}a:hover{color:#385b72}.top{border-bottom:1px solid #d9e1de}.top div{max-width:1120px;margin:auto;padding:18px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.layout{max-width:1120px;margin:auto;padding:42px 24px 70px;display:grid;grid-template-columns:205px minmax(0,1fr);gap:42px}nav{align-self:start;position:sticky;top:18px;display:flex;flex-direction:column;gap:9px;font-size:13px}nav a{text-decoration:none}main{min-width:0;max-width:850px}h1,h2,h3{font-weight:650;letter-spacing:-.035em;line-height:1.18}h1{font-size:clamp(34px,5vw,48px);margin:0 0 12px}h2{font-size:27px;border-top:1px solid #d9e1de;padding-top:32px;margin:38px 0 12px;scroll-margin-top:14px}p{margin:10px 0 15px}pre{padding:16px 18px;border:1px solid #d9e1de;background:#fff;border-radius:8px;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;overflow:auto;tab-size:2}code{font: .88em ui-monospace,SFMono-Regular,Consolas,monospace;background:#edf1ef;padding:1px 3px;border-radius:3px}pre code{font:inherit;background:transparent;padding:0}table{border-collapse:collapse;width:100%;font-size:13px;display: block;overflow:auto}th,td{text-align:left;border-bottom:1px solid #d9e1de;padding:10px;vertical-align:top}th{background:#e6edeb}td code{overflow-wrap:anywhere}tbody tr:nth-child(odd){background:#fff}.footer{border-top:1px solid #d9e1de;padding:20px 24px;font-size:12px;color:#5b686a;text-align:center}@media(max-width:780px){.layout{display:block;padding:26px 18px 45px}nav{position:static;display:grid;grid-template-columns:1fr 1fr;padding-bottom:20px;margin-bottom:24px;border-bottom:1px solid #d9e1de}.top div{padding:14px 18px}h2{font-size:24px}}
+</style></head>
+<body><header class="top"><div><strong>Bill Blondin / XView5</strong><a href="../">Return to case study</a><a href="../llms.txt">Agent reference</a></div></header>
+<div class="layout"><nav aria-label="Guide sections"><a href="#1-get-started">1. Get started</a><a href="#2-binding-syntax">2. Binding syntax</a><a href="#3-observable-state">3. Observable state</a><a href="#4-collections-and-repeated-views">4. Collections and repeated views</a><a href="#5-compose-views-at-runtime">5. Compose views at runtime</a><a href="#6-converters-names-and-directives">6. Converters, names and directives</a><a href="#7-data-mapping-and-asynchronous-actions">7. Data mapping and asynchronous actions</a><a href="#8-mount-synchronize-inspect-and-dispose">8. Mount, synchronize, inspect and dispose</a><a href="#9-security-and-validation">9. Security and validation</a></nav><main><h1 id="xview5-programming-guide">XView5 programming guide</h1>
+<p>Version 0.1.0 · A browser-native MVVM runtime</p>
+<p>XView5 connects ordinary HTML to observable JavaScript objects. Keep
+presentation in the template, business and presentation state in the
+ViewModel, and external work in services. It does not introduce a
+component compiler, JSX, a virtual DOM, a routing system or a required
+build tool.</p>
+<p><a
+href="https://odinhaus.github.io/xview5-showcase/lib/xview5.min.js">Download
+the ES module</a> · <a
+href="https://odinhaus.github.io/xview5-showcase/lib/LICENSE">MIT
+license</a> · <a
+href="https://odinhaus.github.io/xview5-showcase/#demonstration">Live
+directory demo</a> · <a
+href="https://odinhaus.github.io/xview5-showcase/llms.txt">Agent
+reference</a></p>
+<h2 id="1-get-started">1. Get started</h2>
+<p>Save <code>xview5.min.js</code> and an <code>index.html</code> next
+to each other. Add the normal HTML document wrapper, with the following
+body. Serve the directory via an HTTP server, for example
+<code>python -m http.server 8000</code>, and visit
+<code>http://localhost:8000/</code>. No npm install or bundler is
+required. Use a single resolved URL for all imports of the runtime.</p>
+<pre class="html"><code>&lt;div id=&quot;app&quot;&gt;&lt;/div&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import { Observable, mount } from &quot;./xview5.min.js&quot;;
+
+  const model = new Observable({ name: &quot;World&quot; });
+  const view = mount(document.querySelector(&quot;#app&quot;), `
+    &lt;label&gt;Name &lt;input value=&quot;{name}&quot;&gt;&lt;/label&gt;
+    &lt;p&gt;Hello, {name}!&lt;/p&gt;
+  `, model);
+
+  await view.ready();
+&lt;/script&gt;</code></pre>
+<p><a
+href="https://odinhaus.github.io/xview5-showcase/examples/greeting.html">Run
+the greeting example</a>.</p>
+<p>The initial property is declared by the Observable constructor. The
+input's value binding writes changes back to <code>model.name</code>;
+every text consumer of that property updates. Set
+<code>model.name = "Ada"</code> from JavaScript to change the same view.
+No event wiring or manual DOM updates are needed.</p>
+<p>For an external template use
+<code>mount(host, "./view.html", model)</code>. For a reusable compiled
+template use <code>compile(htmlOrTemplate)</code> once and pass the
+returned definition to each mount. A native template element keeps
+otherwise inert markup in the document until it is mounted.</p>
+<h2 id="2-binding-syntax">2. Binding syntax</h2>
+<p>Bindings are paths and explicit conversion options, not JavaScript
+expressions. Use an observable computed property or converter for
+logic.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Template</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>&lt;p&gt;{name}&lt;/p&gt;</code></td>
+<td>Text, escaped as text rather than interpreted as HTML</td>
+</tr>
+<tr class="even">
+<td><code>&lt;input value="{name}"&gt;</code></td>
+<td>Two-way writable text binding</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;input type="checkbox" checked="{done}"&gt;</code></td>
+<td>Two-way Boolean binding</td>
+</tr>
+<tr class="even">
+<td><code>&lt;input value="{name; trigger=blur}"&gt;</code></td>
+<td>Write when the field loses focus</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;input value="{name; mode=oneWay}"&gt;</code></td>
+<td>Display only; does not write back</td>
+</tr>
+<tr class="even">
+<td><code>&lt;button onclick="{save}"&gt;Save&lt;/button&gt;</code></td>
+<td>Call a ViewModel method with its receiver and event</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;div data-done="{done}"&gt;</code></td>
+<td>Bind an attribute; ordinary CSS can style it</td>
+</tr>
+<tr class="even">
+<td><code>{person.city; fallback=Unknown; null=Empty}</code></td>
+<td>Fallback for unresolved path; separate null value</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;div x-visible="{enabled}"&gt;</code></td>
+<td>Built-in visibility directive</td>
+</tr>
+<tr class="even">
+<td><code>&lt;div x-datacontext="{person}"&gt;{name}&lt;/div&gt;</code></td>
+<td>Change the logical context for a subtree</td>
+</tr>
+</tbody>
+</table>
+<p>Nested paths reconnect if an observable parent changes. A missing
+writable leaf disables its editor until it is declared. Ordinary
+unregistered JavaScript properties do not notify. Values for
+non-checkbox controls are generally strings; a reverse converter can
+parse numbers.</p>
+<p>An event method can be asynchronous. Use ordinary JavaScript control
+flow in the ViewModel, not expressions such as <code>{count + 1}</code>
+in HTML. Event rejections are reported through the view's error
+handler.</p>
+<h2 id="3-observable-state">3. Observable state</h2>
+<p><code>new Observable({ ... })</code> declares fields explicitly.
+Extend Observable for meaningful ViewModels. Declare later fields using
+<code>model.property(name, value)</code>; call
+<code>model.raise(name)</code> when an external change needs a
+notification. Plain nested objects are not automatically converted into
+observables.</p>
+<pre class="js"><code>const order = new Observable({ quantity: 2, price: 8 });
+order.computed(&quot;total&quot;, [&quot;quantity&quot;, &quot;price&quot;],
+  () =&gt; order.quantity * order.price, { cache: true });
+
+const stop = order.subscribe(&quot;total&quot;, event =&gt; {
+  console.log(order.total);
+});
+order.quantity = 3; // total is now 24
+stop();</code></pre>
+<p>Computed properties take an explicit dependency list. Default getters
+recompute on read; <code>cache: true</code> memoizes until a listed
+dependency is invalidated. Use paths such as <code>customer.name</code>
+and <code>lines.[*].amount</code>. Keep dependencies acyclic and getters
+pure.</p>
+<p><code>model.listen(name, handler)</code> listens to a local
+notification; <code>model.subscribe(path, handler)</code> follows a
+property path, including replacement of intermediate models. Both return
+unsubscribe functions. <code>watch(model, path, handler)</code> is also
+exported. Use <code>model.dispose()</code> only when your application
+owns the model and is finished with it.</p>
+<h2 id="4-collections-and-repeated-views">4. Collections and repeated
+views</h2>
+<p>Use an ObservableCollection rather than a plain array for reactive
+collection mutations. Each occurrence has stable identity. Repeating the
+same value twice still produces two distinct occurrences.
+<code>x-repeat</code> repeats the marked element, while
+<code>x-repeat-inner</code> repeats its children and retains the
+container.</p>
+<pre class="html"><code>&lt;div id=&quot;app&quot;&gt;&lt;/div&gt;
+&lt;template id=&quot;tasks&quot;&gt;
+  &lt;label&gt;New task &lt;input value=&quot;{draft}&quot;&gt;&lt;/label&gt;
+  &lt;button onclick=&quot;{add}&quot;&gt;Add&lt;/button&gt;
+  &lt;button onclick=&quot;{moveFirst}&quot;&gt;Move first to last&lt;/button&gt;
+  &lt;ul&gt;
+    &lt;li x-repeat=&quot;{tasks}&quot;&gt;
+      &lt;label&gt;&lt;input type=&quot;checkbox&quot; checked=&quot;{done}&quot;&gt; {title}&lt;/label&gt;
+    &lt;/li&gt;
+  &lt;/ul&gt;
+  &lt;p&gt;{remaining} remaining&lt;/p&gt;
+&lt;/template&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import { Observable, ObservableCollection, compile, mount, transaction }
+    from &quot;./xview5.min.js&quot;;
+
+  class Tasks extends Observable {
+    constructor() {
+      super({
+        draft: &quot;&quot;,
+        tasks: new ObservableCollection([
+          new Observable({ title: &quot;Write a template&quot;, done: false }),
+          new Observable({ title: &quot;Mount a view&quot;, done: false })
+        ])
+      });
+      this.computed(&quot;remaining&quot;, [&quot;tasks.[*].done&quot;], () =&gt;
+        [...this.tasks].filter(task =&gt; !task.done).length);
+    }
+    add() {
+      const title = this.draft.trim();
+      if (!title) return;
+      transaction(() =&gt; {
+        this.tasks.push(new Observable({ title, done: false }));
+        this.draft = &quot;&quot;;
+      });
+    }
+    moveFirst() {
+      if (this.tasks.length &gt; 1) this.tasks.move(0, this.tasks.length - 1);
+    }
+  }
+
+  const model = new Tasks();
+  const view = mount(document.querySelector(&quot;#app&quot;),
+    compile(document.querySelector(&quot;#tasks&quot;)), model);
+  await view.ready();
+&lt;/script&gt;</code></pre>
+<p><a
+href="https://odinhaus.github.io/xview5-showcase/examples/tasks.html">Run
+the task-list example</a>.</p>
+<p>The row's context is the task, not the Tasks ViewModel. Use
+<code>{$parent.draft}</code> or <code>{$root.draft}</code> for an
+enclosing property. Use <code>{$index}</code> for a zero-based index,
+<code>{$first}</code>, <code>{$last}</code> and <code>{$count}</code>
+for position, or <code>{$0}</code> for the current item itself
+(including primitives).</p>
+<p>Collection operations: <code>length</code>, <code>at(index)</code>,
+iteration, <code>push</code>, <code>pop</code>, <code>splice</code>,
+<code>clear</code>, <code>replaceAt</code>, <code>move(from, to)</code>,
+<code>sort(compare)</code> and <code>reset(items)</code>. Move retains
+surviving DOM identity; reset creates new occurrences. Use
+<code>transaction(() =&gt; { ... })</code> or
+<code>list.batch(list =&gt; { ... })</code> to publish a synchronous
+batch. Transactions do not roll back changes and must not return a
+promise. Await asynchronous work before batching its result.</p>
+<p>To refresh keyed data without discarding surviving model and DOM
+identities, use <code>reconcile(values, key, update)</code>. The update
+callback receives the new data and previous model. Return the old model
+after patching it to retain its occurrence. Keys must be stable, unique
+and non-null; duplicate or missing keys are errors.</p>
+<pre class="js"><code>model.tasks.reconcile(incoming, &quot;id&quot;, (data, previous) =&gt; {
+  return (previous ?? new Observable()).map(data);
+});</code></pre>
+<p>This assumes each existing task and incoming record has a unique id.
+Add observable fields at creation or through map. A filter projection
+<code>list.project(item =&gt; !item.done, ["done"])</code> is a live
+derived collection; dispose the projection when finished and do not
+mutate it. <code>observeItems(paths, handler)</code> watches individual
+member values and returns a teardown function.</p>
+<h2 id="5-compose-views-at-runtime">5. Compose views at runtime</h2>
+<p>The template source and its data context are independent. This is
+useful when the same record needs different presentations. A nested
+<code>x-view</code> can use a trusted URL, trusted markup string, native
+template or compiled definition.</p>
+<pre class="html"><code>&lt;div id=&quot;app&quot;&gt;&lt;/div&gt;
+&lt;template id=&quot;workspace&quot;&gt;
+  &lt;label&gt;Presentation
+    &lt;select value=&quot;{mode}&quot;&gt;
+      &lt;option value=&quot;summary&quot;&gt;Summary&lt;/option&gt;
+      &lt;option value=&quot;edit&quot;&gt;Edit&lt;/option&gt;
+    &lt;/select&gt;
+  &lt;/label&gt;
+  &lt;x-view src=&quot;{editorTemplate}&quot; context=&quot;{person}&quot;&gt;&lt;/x-view&gt;
+&lt;/template&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import { Observable, compile, mount } from &quot;./xview5.min.js&quot;;
+
+  const model = new Observable({
+    mode: &quot;summary&quot;,
+    person: new Observable({ name: &quot;Taylor&quot; })
+  });
+  model.computed(&quot;editorTemplate&quot;, [&quot;mode&quot;], () =&gt;
+    model.mode === &quot;edit&quot;
+      ? &#39;&lt;label&gt;Name &lt;input value=&quot;{name}&quot;&gt;&lt;/label&gt;&#39;
+      : &#39;&lt;p&gt;Name: {name}&lt;/p&gt;&#39;);
+
+  const view = mount(document.querySelector(&quot;#app&quot;),
+    compile(document.querySelector(&quot;#workspace&quot;)), model);
+  await view.ready();
+&lt;/script&gt;</code></pre>
+<p><a
+href="https://odinhaus.github.io/xview5-showcase/examples/composition.html">Run
+the composition example</a>.</p>
+<p>The source is chosen from known application-owned templates. Editing
+changes the shared person object; switching the presentation replaces
+the nested view, not the person model. The host also accepts an
+observable URL, resolved relative to an external declaring template or
+the document base for inline markup. Add <code>shadowed="true"</code> to
+a nested x-view for an open shadow root.</p>
+<p>For a standalone declarative host, load the module once and use
+<code>&lt;x-view src="./workspace.html"&gt;&lt;/x-view&gt;</code>. The
+external template can declare its model with a named constructor, for
+example:</p>
+<pre class="html"><code>&lt;template x-datacontext=&quot;{#workspace}&quot;&gt;
+  &lt;x-binding id=&quot;workspace&quot; from=&quot;./workspace.js&quot;
+             export=&quot;Workspace&quot; create&gt;&lt;/x-binding&gt;
+  &lt;p&gt;{title}&lt;/p&gt;
+&lt;/template&gt;</code></pre>
+<p>Here workspace.js must export a zero-argument Workspace constructor
+with an observable title. Created instances are owned by the declaring
+scope. Borrowed models and imported exports are not. Constructor
+arguments can be supplied by nested x-binding nodes as snapshots. Use
+explicit closing tags for x-binding and x-view.</p>
+<h2 id="6-converters-names-and-directives">6. Converters, names and
+directives</h2>
+<p>A converter is a synchronous transformation; register it in mount
+options or import a named converter with x-binding.
+<code>modelToView</code> and <code>viewToModel</code> support reversible
+conversion for two-way fields.</p>
+<pre class="js"><code>const options = {
+  converters: {
+    Upper: value =&gt; String(value ?? &quot;&quot;).toUpperCase(),
+    Numeric: {
+      modelToView: n =&gt; String(n),
+      viewToModel: text =&gt; {
+        if (text.trim() === &quot;&quot; || !Number.isFinite(Number(text)))
+          throw RangeError(&quot;Enter a number&quot;);
+        return Number(text);
+      }
+    }
+  }
+};</code></pre>
+<pre class="html"><code>&lt;p&gt;{name; converter=Upper}&lt;/p&gt;
+&lt;input value=&quot;{quantity; converter=Numeric; trigger=blur}&quot;&gt;</code></pre>
+<p>Pass options as the fourth argument to mount. A converter can receive
+reactive arguments, e.g.
+<code>{price; converter=Format({currency})}</code>; register Format
+yourself. The built-ins are And, Or and Not. For aggregate converters
+over collection members, declare <code>observe=amount</code> or use an
+explicit computed dependency.</p>
+<p>Named bindings are lexical and reused within a compiled scope:</p>
+<pre class="html"><code>&lt;x-binding id=&quot;displayName&quot; path=&quot;name&quot; converter=&quot;Upper&quot;&gt;&lt;/x-binding&gt;
+&lt;h3&gt;{#displayName}&lt;/h3&gt;
+&lt;p&gt;Selected: {#displayName}&lt;/p&gt;</code></pre>
+<p>The same Upper converter registration is required. A nested context
+or repeat can establish a new scope. Use <code>$parent</code>,
+<code>$parent(2)</code>, <code>$root</code>,
+<code>$ancestor(Type)</code> and <code>$scope(label)</code> for logical
+ancestry; declare scopes with <code>x-scope="label"</code>. Use
+<code>x-ref="search"</code> and <code>{$element(search).value}</code>
+for a referenced element's supported properties. <code>view.refs</code>
+exposes top-level refs.</p>
+<p>Built-in directives include <code>x-enabled</code>,
+<code>x-visible</code>, <code>x-focus</code>, <code>x-scroll</code> and
+<code>x-ref</code>. Register custom directives under their x-attribute
+name in mount options. For example:</p>
+<pre class="js"><code>const options = {
+  directives: {
+    &quot;x-select-on-focus&quot;: ({ element, signal }) =&gt; {
+      element.addEventListener(&quot;focus&quot;, () =&gt; element.select(), { signal });
+    }
+  }
+};</code></pre>
+<p>Then use <code>&lt;input value="{name}" x-select-on-focus&gt;</code>.
+A directive function can return cleanup; a descriptor can provide
+mounted, updated and disposed hooks. The directive context includes
+element, value, previousValue, context, view, scope and signal. Bind
+presentation facts to classes, data attributes and CSS custom properties
+rather than modifying styles in the ViewModel.</p>
+<h2 id="7-data-mapping-and-asynchronous-actions">7. Data mapping and
+asynchronous actions</h2>
+<p><code>model.map(data, fields)</code> patches an existing model. A
+Mapper stores reusable conversion rules. Validate and allowlist
+externally supplied data before mapping; a mapping schema is not an
+allowlist.</p>
+<pre class="js"><code>import { Mapper, Observable } from &quot;./xview5.min.js&quot;;
+class Line extends Observable {}
+const mapper = new Mapper({
+  lines: { itemType: Line, key: &quot;id&quot;, fields: { amount: Number } }
+});
+const order = new Observable();
+mapper.map(order, { lines: [{ id: 1, amount: &quot;4&quot; }] });
+const first = order.lines.at(0);
+mapper.map(order, { lines: [{ id: 1, amount: &quot;8&quot; }] });
+// order.lines.at(0) === first; first.amount === 8</code></pre>
+<p><code>model.snapshot()</code> returns writable declared data as
+ordinary objects and arrays, with ISO date strings.
+<code>model.clone()</code> makes independent data using compatible
+zero-argument constructors. Neither copies subscriptions, service
+references or runtime-added computed definitions.</p>
+<p>For async data use
+<code>await model.mapAsync(source, fields, {signal})</code> or
+<code>await mapper.mapAsync(model, source, {signal})</code>. Pass
+cancellation to fetch as well; validate payloads. For a
+latest-result-wins read, create a separate <code>latest()</code>
+operation for that purpose:</p>
+<pre class="js"><code>import { latest } from &quot;./xview5.min.js&quot;;
+const load = latest();
+view.scope.add(load.cancel);
+await load(signal =&gt; service.getRecord(id, signal),
+  result =&gt; { model.person = result; });</code></pre>
+<p>This fragment assumes an existing view, model and application
+service. A new invocation supersedes the previous result. It does not
+undo external side effects; serialize or otherwise coordinate writes in
+the service layer.</p>
+<h2 id="8-mount-synchronize-inspect-and-dispose">8. Mount, synchronize,
+inspect and dispose</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Public API</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>compile(htmlOrTemplate, base?)</code></td>
+<td>Compile a trusted HTML string or native template for reuse</td>
+</tr>
+<tr class="even">
+<td><code>mount(element, source, model, options?)</code></td>
+<td>Return a view handle immediately; the supplied model is
+borrowed</td>
+</tr>
+<tr class="odd">
+<td><code>await start(element, source, Model, options?)</code></td>
+<td>Create and own a model, await startup hooks; pass options.services
+to its constructor</td>
+</tr>
+<tr class="even">
+<td><code>new Templates({limit, load})</code></td>
+<td>Reuse definitions by URL; optional load(url, signal) returns
+template markup</td>
+</tr>
+<tr class="odd">
+<td><code>await view.flush()</code></td>
+<td>Drain scheduled synchronous DOM work</td>
+</tr>
+<tr class="even">
+<td><code>await view.ready()</code></td>
+<td>Also await active template and setup work</td>
+</tr>
+<tr class="odd">
+<td><code>view.errors</code>, <code>view.diagnostics()</code></td>
+<td>Errors and numerical runtime diagnostics</td>
+</tr>
+<tr class="even">
+<td><code>view.scope.add(cleanup)</code></td>
+<td>Register owned cleanup for disposal</td>
+</tr>
+<tr class="odd">
+<td><code>view.dispose()</code></td>
+<td>Remove view-owned nodes and release view-owned
+subscriptions/resources</td>
+</tr>
+<tr class="even">
+<td><code>new Scope(parent?)</code></td>
+<td>Own teardown callbacks and an AbortSignal</td>
+</tr>
+<tr class="odd">
+<td><code>new Delegate()</code></td>
+<td>Subscribe handlers with optional receiver; await invoke(...args);
+false stops sequence</td>
+</tr>
+</tbody>
+</table>
+<p>Use the same view handle for synchronization and teardown. A mount
+can borrow a shared model; disposing it does not dispose that model. A
+model created via start is owned by the view. Its optional hooks are
+initialize(), onMounted(view), onReady(view), and synchronous dispose().
+Within lifecycle hooks use flush, not ready, to avoid waiting on the
+hook itself.</p>
+<pre class="js"><code>const view = mount(host, plan, model, {
+  inspect: true,
+  onError(error, details) {
+    console.error(details.phase, error);
+  }
+});
+await view.ready();
+if (view.errors.length) throw view.errors[0];
+model.name = &quot;Updated&quot;;
+await view.flush();
+console.table(view.diagnostics());
+view.dispose();</code></pre>
+<p>This fragment assumes host, plan, model and the mount import already
+exist. ready does not await arbitrary application work, and neither
+synchronization method measures subsequent layout or paint. With inspect
+enabled, template-created DOM elements expose dataContext,
+parentContext, rootContext and bindingContext for debugging; leave it
+off in normal production use.</p>
+<h2 id="9-security-and-validation">9. Security and validation</h2>
+<p>Only application-controlled, trusted strings may be used as
+HTML/templates, including raw <code>x-html</code>, double-brace bound
+markup and module imports. Normal single-brace text bindings are data,
+not HTML. Do not feed user-entered strings directly into template
+compilation or construct module URLs from untrusted input. Presentation
+directives do not implement authorization; enforce access in services.
+Dispose your application-owned subscriptions, projections and
+controllers explicitly.</p>
+<p>Run the three linked examples and exercise the <a
+href="https://odinhaus.github.io/xview5-showcase/#demonstration">directory
+demonstration</a> before adding more complexity. For testing, await
+ready after mounting and flush after a synchronous mutation; check
+actual rendered text, write-back, row identity, subscriptions and
+disposal. Observe errors separately from timing. The distributed v0.1.0
+module was qualified with Node state/reactivity checks and Chromium
+browser regressions; Firefox and WebKit were not qualified for this
+distribution. Historic benchmark figures were measured on earlier
+builds, not the minified release.</p>
+<p>The released runtime is MIT-licensed. This guide documents its public
+interface; the editable framework and original internal test harness are
+not part of the distribution.</p>
+</main></div>
+<footer class="footer">XView5 v0.1.0 · Syliq AI Technologies</footer></body></html>

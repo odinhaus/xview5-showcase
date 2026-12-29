@@ -4,6 +4,12 @@ A browser-native MVVM framework built around ordinary HTML, JavaScript and CSS.
 
 [Download XView5 v0.1.0](https://odinhaus.github.io/xview5-showcase/lib/xview5.min.js) · [Try the live demo](https://odinhaus.github.io/xview5-showcase/#demonstration) · [Read the case study](https://odinhaus.github.io/xview5-showcase/)
 
+## Using XView5
+
+[Programming guide](GUIDE.md) · [Web guide](https://odinhaus.github.io/xview5-showcase/guide/) · [Agent reference](docs/llms.txt) · [Live examples](https://odinhaus.github.io/xview5-showcase/#usage)
+
+Start with a single HTML file, a native ES module and an Observable. The guide includes complete runnable examples for two-way binding, list editing and runtime view composition.
+
 ## Origin: one product, different customer experiences
 
 XView originated at InfuseFlow, where a commercial application needed to support customer-specific portions of record detail screens. The business problem was how to accommodate those differences without maintaining a separate application or release pipeline for every customer.
