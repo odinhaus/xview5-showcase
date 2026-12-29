@@ -2,6 +2,8 @@
 
 A browser-native MVVM framework built around ordinary HTML, JavaScript and CSS.
 
+[Download XView5 v0.1.0](https://odinhaus.github.io/xview5-showcase/lib/xview5.min.js) · [Try the live demo](https://odinhaus.github.io/xview5-showcase/demo/) · [Read the case study](https://odinhaus.github.io/xview5-showcase/)
+
 ## Origin: one product, different customer experiences
 
 XView originated at InfuseFlow, where a commercial application needed to support customer-specific portions of record detail screens. The business problem was how to accommodate those differences without maintaining a separate application or release pipeline for every customer.
@@ -39,7 +41,7 @@ Timing results were less conclusive: pooled median full disposal time fell 15.6%
 
 ## Case study
 
-[View the interactive case study](https://odinhaus.github.io/xview5-showcase/) — architecture, interactive benchmark comparisons, heap analysis, methodology and a practical demonstration concept.
+[View the interactive case study](https://odinhaus.github.io/xview5-showcase/) — architecture, interactive benchmark comparisons, heap analysis, methodology and a live runtime demonstration.
 
 [Aggregate benchmark data](data/benchmark-results.json) — reported medians, observed ranges, paired changes and per-occurrence memory estimates used for the visualizations.
 
@@ -51,10 +53,33 @@ Timing results were less conclusive: pooled median full disposal time fell 15.6%
 - Heap estimates exclude browser-native DOM memory and do not measure peak process memory.
 - Adapter choices, small samples, garbage collection and host load limit generalization.
 
+## Distribution
+
+Version **0.1.0** is available as a single, dependency-free ES module, minified to **47.8 kB** (18.4 kB gzip). There is no build step required to use it.
+
+[Download xview5.min.js](https://odinhaus.github.io/xview5-showcase/lib/xview5.min.js) · [MIT license](docs/lib/LICENSE)
+
+Save the module alongside an HTML file, serve the directory over HTTP, and import it:
+
+```html
+<div id="app"></div>
+<script type="module">
+  import { Observable, compile, mount } from "./xview5.min.js";
+
+  const model = new Observable({ message: "Hello XView5" });
+  const view = mount(document.querySelector("#app"),
+    compile("<p>{message}</p>"), model);
+  await view.flush();
+  model.message = "Updated";
+</script>
+```
+
+The minified distribution passed 26 state/reactivity regression tests, a standalone-module check, and all 64 Chromium browser cases, including the reference applications and lifecycle soak tests. Firefox and WebKit were not qualified for this release. The archived comparative benchmarks were not rerun against the minified artifact.
+
 ## Demonstration
 
-A proposed synthetic directory walkthrough would show a field edit, a keyed reorder, a dynamically composed editor, and view disposal, alongside actual node-identity and cleanup checks. The case study contains a clearly labeled concept illustration; a recorded or supervised demonstration of the actual framework can follow.
+[Open the live directory demo](https://odinhaus.github.io/xview5-showcase/demo/) — populate synthetic lists, edit individual records, batch-update, move, insert, remove, clear and dispose views. Local operation-through-flush timings and DOM identity checks use the actual distributed runtime, not simulated measurements. The case study also retains a clearly labeled concept for a more extensive detail-editor walkthrough.
 
 ---
 
-This portfolio repository contains architecture notes and aggregate benchmark evidence from December 26, 2026. The underlying framework and benchmark harness remain private.
+This portfolio repository contains architecture notes and aggregate benchmark evidence from December 26, 2026. The MIT license applies to the distributed runtime, not the portfolio documentation or benchmark assets. Editable framework sources, internal tests and the original benchmark harness remain private.

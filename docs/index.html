@@ -25,7 +25,7 @@
  <div class="stat"><strong>0.310 ms</strong><p>Move first keyed row to last</p><small>Historical XView5 median, 10,000 rows</small></div>
  <div class="stat"><strong>1 module</strong><p>No application build step</p><small>Native ES module alongside HTML and CSS</small></div>
 </div>
-<nav class="nav" aria-label="Case study sections"><a href="#origin">Origin</a><a href="#architecture">Architecture</a><a href="#performance">Performance</a><a href="#optimization">Memory &amp; optimization</a><a href="#method">Method &amp; limits</a><a href="#demonstration">Demonstration</a></nav>
+<nav class="nav" aria-label="Case study sections"><a href="#origin">Origin</a><a href="#architecture">Architecture</a><a href="#performance">Performance</a><a href="#optimization">Memory &amp; optimization</a><a href="#method">Method &amp; limits</a><a href="#demonstration">Demonstration</a><a href="demo/">Live demo</a><a href="lib/xview5.min.js" download="xview5.min.js">Download runtime</a></nav>
 
 <section id="origin">
  <p class="eyebrow">Business context</p><h2>One product, different customer experiences.</h2>
@@ -63,7 +63,7 @@
   <div><h3>Stable identity</h3><p>Collection deltas preserve surviving row occurrences. Nested views can change template and context without rebuilding unrelated neighbors.</p></div>
   <div><h3>Predictable lifetime</h3><p>Scoped ownership, cancellation support and deterministic cleanup keep composition and teardown part of the architecture.</p></div>
  </div>
- <p class="note">The framework is a foundation, not a full application platform: routing, authorization and persistence belong to the host application. The framework implementation remains private.</p>
+ <p class="note">The framework is a foundation, not a full application platform: routing, authorization and persistence belong to the host application. The editable framework sources remain private; the minified ES module is available under MIT.</p>
 </section>
 
 <section id="performance">
@@ -149,11 +149,11 @@
  </div>
 </section>
 <section id="demonstration">
- <p class="eyebrow">Proposed demonstration</p><h2>A small, inspectable directory workspace.</h2>
- <p class="section-intro">A practical private walkthrough would connect benchmark operations to real interface behavior, using synthetic records and the actual XView5 runtime from a locally authorized checkout. This concept is deliberately not a reproduction of the private framework.</p>
+ <p class="eyebrow">Live demonstration</p><h2>A small, inspectable directory workspace.</h2>
+ <p class="section-intro"><a href="demo/"><strong>Open the live directory demo</strong></a> to populate, edit, reorder, insert, remove, clear and dispose synthetic records using the actual XView5 runtime. It reports local operation-through-flush timings and DOM identity checks. The extended detail-editor walkthrough below remains a concept.</p>
  <div class="demo-layout">
   <div>
-    <h3>Five-minute walkthrough</h3>
+    <h3>Extended walkthrough concept</h3>
     <ol class="demo-list">
      <li><strong>1. Load a synthetic directory</strong><p>Switch from a normal paginated view to a 1,000- or 10,000-row stress fixture. Explain why the latter is intentionally not typical UX.</p></li>
      <li><strong>2. Edit and reorder</strong><p>Edit a name, batch-update status, move the first row to the end, then insert and remove a row. Highlight preserved DOM identity and unaffected neighboring rows.</p></li>
@@ -178,14 +178,14 @@
      </div>
     </div>
     <p class="mock-caption">Noninteractive storyboard; no live timing, diagnostic counters or framework implementation is represented as working.</p>
-    <div class="architecture-note"><strong>Proof of behavior, not a speed claim.</strong> The real demo would label measured values separately from archived benchmarks. Use instrumentation and synthetic data; do not compare UI interaction latency against the recorded synchronous DOM-commit metric.</div>
+    <div class="architecture-note"><strong>Proof of behavior, not a speed claim.</strong> The live demo labels its local measurements separately from archived benchmarks. Use instrumentation and synthetic data; do not compare UI interaction latency against the recorded synchronous DOM-commit metric.</div>
   </div>
  </div>
- <div class="decision"><strong>Demonstration delivery plan:</strong> retain the framework and benchmark harness in the authorized repository/local environment. This case study presents the architecture and aggregate figures; a recorded or supervised demonstration of the actual framework may follow. No source bundle or confidential data is included in this portfolio.</div>
+ <div class="decision"><strong>MIT-licensed distribution:</strong> <a href="lib/xview5.min.js" download="xview5.min.js">Download XView5 v0.1.0</a> (47.8 kB; 18.4 kB gzip) · <a href="lib/LICENSE">License</a>. The distributed module passed the Chromium browser regression suite. The editable framework sources, internal tests and original benchmark harness remain private; the comparative benchmarks have not been rerun against this minified artifact.</div>
 </section>
 <section class="sources" id="sources">
  <h3>Evidence references</h3>
- <p style="margin-top:8px">The aggregate figures reproduced here come from two internal benchmark reports reviewed for this case study. The implementation and original harness remain in a private repository.</p>
+ <p style="margin-top:8px">The aggregate figures reproduced here come from two internal benchmark reports reviewed for this case study. The editable framework sources and original harness remain in a private repository; only the minified runtime is distributed under MIT.</p>
  <ol>
   <li><strong>Keyed list comparison</strong> — historical medians, observed ranges, workload and adapter design.</li>
   <li><strong>X507 · Shared display instructions</strong> — paired timing, memory estimates, decision and limitations.</li>
