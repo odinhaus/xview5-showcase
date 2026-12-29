@@ -5,125 +5,42 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>XView5 · Live directory demonstration</title>
 <style>
-:root{--bg:#f7f8f6;--ink:#243332;--muted:#60716e;--line:#d6e0dc;--accent:#226762;--soft:#e7f1ed}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:15px;line-height:1.5}a{color:var(--accent);text-underline-offset:3px}main{max-width:1050px;margin:auto;padding:28px 24px 48px}header{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:13px;color:var(--muted);padding:0 0 24px;border-bottom:1px solid var(--line)}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.05em;line-height:1.1;margin:32px 0 12px}p{margin:8px 0}.lead{color:var(--muted);max-width:770px}.panel{background:white;border:1px solid var(--line);border-radius:10px;margin-top:22px;overflow:hidden}.controls{padding:16px;display:flex;gap:9px;flex-wrap:wrap;align-items:end;border-bottom:1px solid var(--line)}.controls label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:3px;margin-right:3px}button,select{border:1px solid #b9c9c3;border-radius:6px;background:white;color:var(--ink);font:inherit;font-size:13px;padding:9px 12px;cursor:pointer}button.primary{background:var(--accent);color:white;border-color:var(--accent)}button:disabled{opacity:.48;cursor:not-allowed}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #8eb9ae;outline-offset:2px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border-bottom:1px solid var(--line)}.stat{padding:13px 16px;background:#f4f7f5;min-width:0}.stat small{color:var(--muted);font-size:12px;display:block}.stat output{font-weight:650;display:block;font-size:20px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.head,.record{display:grid;grid-template-columns:95px minmax(120px,1fr) 130px;gap:12px;align-items:center;padding:9px 17px}.head{font-size:12px;font-weight:650;color:var(--muted);background:#f2f5f3;border-bottom:1px solid var(--line)}.record{border-bottom:1px solid #e9eeeb;font-size:13px;min-height:37px}.record:nth-child(even){background:#fafbf9}.record-id{font-variant-numeric:tabular-nums;color:var(--muted)}.record-status{font-weight:600;color:var(--accent)}#directory{height:420px;overflow:auto;contain:layout paint}.status{border-top:1px solid var(--line);padding:12px 16px;background:white;min-height:48px;font-size:13px;color:var(--muted)}.status.error{color:#a34531}.notes{font-size:13px;color:var(--muted);max-width:800px;padding-top:14px}.download{font-size:13px}footer{border-top:1px solid var(--line);margin-top:25px;padding-top:16px;font-size:12px;color:var(--muted)}
-@media(max-width:600px){main{padding:20px 13px}header{font-size:12px}.controls{gap:6px;padding:12px}button,select{padding:8px 9px;font-size:12px}.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:1/-1}.stat output{font-size:17px}.head,.record{grid-template-columns:50px minmax(90px,1fr) 74px;gap:7px;padding:8px 10px}.record{font-size:12px}#directory{height:360px}}
+:root{--bg:#f7f8f6;--ink:#243332;--muted:#60716e;--line:#d6e0dc;--accent:#226762}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:15px;line-height:1.5}a{color:var(--accent);text-underline-offset:3px}main{max-width:1050px;margin:auto;padding:28px 24px 48px}header{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:13px;color:var(--muted);padding:0 0 24px;border-bottom:1px solid var(--line)}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.05em;line-height:1.1;margin:32px 0 12px}p{margin:8px 0}.lead{color:var(--muted);max-width:800px;margin-bottom:22px}@media(max-width:600px){main{padding:20px 13px}header{font-size:12px}}
 </style>
+<link rel="stylesheet" href="directory.css">
 </head>
 <body><main>
-<header><strong>Bill Blondin / XView5</strong><a href="../">Return to case study</a></header>
+<header><strong>Bill Blondin / XView5</strong><a href="../#demonstration">Return to case study</a></header>
 <h1>A live keyed directory</h1>
-<p class="lead">This demonstration imports the distributed, MIT-licensed XView5 runtime. The controls change observable models and collection state; XView5 renders the corresponding browser DOM. All records are synthetic and nothing is sent to a server.</p>
-<div class="panel">
-<div class="controls" aria-label="Directory operations">
-<label>Populate size<select id="size"><option value="20">20 rows</option><option value="1000">1,000 rows</option><option value="10000">10,000 rows</option></select></label>
-<button class="primary" data-action="populate">Populate</button>
-<button data-action="edit">Edit middle row</button>
-<button data-action="batch">Edit 10%</button>
-<button data-action="move">Move first to last</button>
-<button data-action="insert">Insert row</button>
-<button data-action="remove">Remove middle row</button>
-<button data-action="clear">Clear</button>
-<button data-action="dispose">Dispose view</button>
+<p class="lead">Try populating a directory, editing records, reordering rows and disposing the view. The controls update observable models and collections; the minified XView5 runtime renders the DOM. All records are synthetic and remain in your browser.</p>
+<div class="xview-demo">
+<div class="xvd-panel">
+<div class="xvd-controls" aria-label="Directory operations">
+<label>Populate size<select id="xvd-size" disabled><option value="20">20 rows</option><option value="1000">1,000 rows</option><option value="10000">10,000 rows</option></select></label>
+<button type="button" disabled class="primary" data-action="populate">Populate</button>
+<button type="button" disabled data-action="edit">Edit middle row</button>
+<button type="button" disabled data-action="batch">Edit 10%</button>
+<button type="button" disabled data-action="move">Move first to last</button>
+<button type="button" disabled data-action="insert">Insert row</button>
+<button type="button" disabled data-action="remove">Remove middle row</button>
+<button type="button" disabled data-action="clear">Clear</button>
+<button type="button" disabled data-action="dispose">Dispose view</button>
 </div>
-<div class="stats">
-<div class="stat"><small>Rendered rows</small><output id="row-count">—</output></div>
-<div class="stat"><small>Last operation through flush</small><output id="timing">—</output></div>
-<div class="stat"><small>DOM identity check</small><output id="identity">—</output></div>
+<div class="xvd-stats">
+<div class="xvd-stat"><small>Rendered rows</small><output id="xvd-row-count">—</output></div>
+<div class="xvd-stat"><small>Last operation through flush</small><output id="xvd-timing">—</output></div>
+<div class="xvd-stat"><small>DOM identity check</small><output id="xvd-identity">—</output></div>
 </div>
-<div class="head"><span>ID</span><span>Name</span><span>Status</span></div>
-<div id="directory" aria-label="Rendered synthetic records"></div>
-<div id="status" class="status" role="status" aria-live="polite">Initializing the XView5 runtime…</div>
+<div class="xvd-head"><span>ID</span><span>Name</span><span>Status</span></div>
+<div id="xvd-directory" aria-label="Rendered synthetic records"></div>
+<div id="xvd-status" class="xvd-status" role="status" aria-live="polite">Loading the XView5 runtime…</div>
 </div>
-<p class="notes">The local measurement includes the operation and XView5's flush, but excludes the subsequent verification, layout and paint. This is an interactive demonstration, not a reproduction of the archived comparative benchmark. At 10,000 rows the demo intentionally mounts every record instead of virtualizing the viewport.</p>
-<p class="download"><a href="../lib/xview5.min.js" download="xview5.min.js">Download XView5 v0.1.0</a> · <a href="../lib/LICENSE">MIT license</a> · <a href="https://github.com/odinhaus/xview5-showcase/blob/main/docs/demo/index.html">View the demonstration source</a></p>
-<footer>Demonstration uses the actual distributed XView5 module. Editable framework source and internal test harness are not included.</footer>
+<noscript><p class="xvd-notes">Enable JavaScript to run the demonstration.</p></noscript>
+</div>
+<p class="xvd-notes">Local timings cover the operation through XView5’s flush and exclude subsequent verification, layout and paint. This is not a reproduction of the archived comparative benchmark. At 10,000 rows, the demonstration mounts every record without virtualization.</p>
+<p class="xvd-links"><a href="../lib/xview5.min.js" download="xview5.min.js">Download XView5 v0.1.0</a> (47.8 kB; 18.4 kB gzip) · <a href="../lib/LICENSE">MIT license</a> · <a href="https://github.com/odinhaus/xview5-showcase/blob/main/docs/demo/directory.js">View demonstration source</a></p>
 </main>
-<script type="module">
-import { Observable, ObservableCollection, compile, mount, transaction } from '../lib/xview5.min.js';
-
-const host = document.getElementById('directory');
-const model = new Observable({ records: new ObservableCollection() });
-const records = model.records;
-const plan = compile('<div class="record" x-repeat="{records}" data-id="{id}"><span class="record-id">{id}</span><span class="record-name">{name}</span><span class="record-status">{status}</span></div>');
-const buttons = [...document.querySelectorAll('button[data-action]')];
-const sizeSelect = document.getElementById('size');
-const output = id => document.getElementById(id);
-const status = output('status');
-let view = null, nextId = 1, busy = false, revision = 0;
-const newRecord = () => {
-  const id = String(nextId++).padStart(5,'0');
-  return new Observable({ id, name: 'Sample record ' + id, status: 'Ready' });
-};
-const rows = () => [...host.querySelectorAll('.record')];
-function controls() {
-  for (const button of buttons) {
-    const action = button.dataset.action;
-    button.disabled = busy || (action !== 'populate' && (!view || (records.length === 0 && ['edit','batch','move','remove','clear'].includes(action)))) || (action === 'move' && records.length < 2);
-  }
-  sizeSelect.disabled = busy;
-}
-function verify(prior, checkSurvivors) {
-  const displayed = rows(), expected = [...records];
-  if (displayed.length !== expected.length) throw new Error('Rendered row count differs from collection length.');
-  let retained = 0;
-  for (let i = 0; i < expected.length; i++) {
-    const node = displayed[i], record = expected[i];
-    if (node.dataset.id !== record.id || node.querySelector('.record-id').textContent !== record.id || node.querySelector('.record-name').textContent !== record.name || node.querySelector('.record-status').textContent !== record.status) throw new Error('Displayed values or row ordering differ from the model.');
-    if (checkSurvivors && prior.has(record.id)) {
-      if (prior.get(record.id) !== node) throw new Error('A surviving row lost its DOM identity.');
-      retained++;
-    }
-  }
-  if (view.errors.length) throw new Error('View reported a binding error.');
-  return retained;
-}
-async function run(action) {
-  if (busy) return;
-  busy = true; controls(); status.className='status'; status.textContent='Applying operation…';
-  try {
-    const prior = new Map(rows().map(node => [node.dataset.id,node]));
-    const start = performance.now();
-    switch (action) {
-      case 'populate':
-        nextId=1; revision=0;
-        records.reset(Array.from({length:Number(sizeSelect.value)},newRecord));
-        if (!view) view=mount(host,plan,model);
-        break;
-      case 'edit': records.at(Math.floor(records.length/2)).name='Edited record '+(++revision); break;
-      case 'batch':
-        transaction(()=>{for(let i=0;i<records.length;i+=10){const r=records.at(i);r.status=r.status==='Ready'?'Updated':'Ready';}});
-        break;
-      case 'move': records.move(0,records.length-1); break;
-      case 'insert': records.splice(Math.floor(records.length/2),0,newRecord()); break;
-      case 'remove': records.splice(Math.floor(records.length/2),1); break;
-      case 'clear': records.clear(); break;
-      case 'dispose': view.dispose(); view=null; break;
-      default: throw new Error('Unknown operation.');
-    }
-    if (view) await view.flush();
-    const ms = performance.now()-start;
-    if (view) {
-      const check = !['populate','clear'].includes(action);
-      const preserved = verify(prior,check);
-      const expectedSurvivors = check ? [...records].filter(record=>prior.has(record.id)).length : 0;
-      if (preserved !== expectedSurvivors) throw new Error('DOM identity verification incomplete.');
-      output('row-count').textContent=records.length.toLocaleString();
-      output('identity').textContent=check?preserved.toLocaleString()+' verified':'Not applicable';
-      status.textContent='Verified row count, values and order'+(check?' and surviving DOM references.':'.');
-    } else {
-      const subscriptions=model.listenerCount+records.listenerCount+[...records].reduce((sum,r)=>sum+r.listenerCount,0);
-      if (host.childNodes.length || subscriptions) throw new Error('View disposal left a row or a subscription behind.');
-      output('row-count').textContent='0'; output('identity').textContent='Released';
-      status.textContent='Verified empty mount root and released model/collection/row subscriptions. Populate to mount again.';
-    }
-    output('timing').textContent=ms.toFixed(3)+' ms';
-  } catch(error) {
-    status.className='status error'; status.textContent='Verification failed: '+error.message; output('identity').textContent='Failed';console.error(error);
-  } finally { busy=false; controls(); }
-}
-for(const button of buttons)button.addEventListener('click',()=>run(button.dataset.action));
-await run('populate');
-</script>
+<script type="module" src="directory.js"></script>
 </body>
 </html>

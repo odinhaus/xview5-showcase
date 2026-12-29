@@ -2,7 +2,7 @@
 
 A browser-native MVVM framework built around ordinary HTML, JavaScript and CSS.
 
-[Download XView5 v0.1.0](https://odinhaus.github.io/xview5-showcase/lib/xview5.min.js) · [Try the live demo](https://odinhaus.github.io/xview5-showcase/demo/) · [Read the case study](https://odinhaus.github.io/xview5-showcase/)
+[Download XView5 v0.1.0](https://odinhaus.github.io/xview5-showcase/lib/xview5.min.js) · [Try the live demo](https://odinhaus.github.io/xview5-showcase/#demonstration) · [Read the case study](https://odinhaus.github.io/xview5-showcase/)
 
 ## Origin: one product, different customer experiences
 
@@ -78,7 +78,7 @@ The minified distribution passed 26 state/reactivity regression tests, a standal
 
 ## Demonstration
 
-[Open the live directory demo](https://odinhaus.github.io/xview5-showcase/demo/) — populate synthetic lists, edit individual records, batch-update, move, insert, remove, clear and dispose views. Local operation-through-flush timings and DOM identity checks use the actual distributed runtime, not simulated measurements. The case study also retains a clearly labeled concept for a more extensive detail-editor walkthrough.
+[Open the live directory demo](https://odinhaus.github.io/xview5-showcase/#demonstration) — populate synthetic lists, edit individual records, batch-update, move, insert, remove, clear and dispose views. Local operation-through-flush timings and DOM identity checks use the actual distributed runtime, not simulated measurements. The interactive demonstration is embedded directly in the case study.
 
 ---
 
