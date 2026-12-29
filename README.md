@@ -2,9 +2,13 @@
 
 A browser-native MVVM framework built around ordinary HTML, JavaScript and CSS.
 
-XView5 grew out of a practical architectural question: how much of the application runtime can remain in the browser, without a virtual DOM or an application build pipeline?
+## Origin: one product, different customer experiences
 
-The design keeps the view, observable model and services separate. It uses a single ES module, reusable template instructions, targeted DOM updates and scoped ownership of bindings and dynamically composed views.
+XView originated at InfuseFlow, where a commercial application needed to support customer-specific portions of record detail screens. The business problem was how to accommodate those differences without maintaining a separate application or release pipeline for every customer.
+
+The approach was to use a reverse proxy to deliver the appropriate customer-specific HTML template, then bind it at runtime to the application's existing ViewModels and behavior. Presentation could vary while the shared product remained common. Ordinary HTML, JavaScript and CSS also offered a simpler authoring experience than requiring each customization to participate in a TypeScript-heavy build process.
+
+XView4 emerged from that need. XView5 develops the same architectural idea into a more general browser-native MVVM framework, with a single ES module, reusable template instructions, targeted DOM updates and scoped ownership of bindings and dynamically composed views.
 
 ## Architecture
 

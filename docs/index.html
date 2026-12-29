@@ -17,7 +17,7 @@
 <header class="top"><div class="wrap top-inner"><span class="brand">Bill Blondin <span style="color:var(--muted);font-weight:400">/ Engineering portfolio</span></span></div></header>
 <main class="wrap">
 <div class="hero">
-  <div><p class="eyebrow">Frontend architecture · December 2026</p><h1>XView5<br>Reactivity without a virtual DOM.</h1><p class="lead">A browser-native MVVM framework that keeps view templates, state and service logic separate. The project explores how far ordinary HTML, JavaScript and CSS can go with explicit observation, cached binding instructions and precise DOM updates.</p></div>
+  <div><p class="eyebrow">Frontend architecture · December 2026</p><h1>XView5<br>Reactivity without a virtual DOM.</h1><p class="lead">Born from a commercial software problem at InfuseFlow: deliver customer-specific application experiences without maintaining separate builds. XView5 develops that idea into a browser-native MVVM framework using ordinary HTML, JavaScript and CSS.</p></div>
   <dl class="hero-aside"><div><dt>Role</dt><dd>Architecture &amp; engineering</dd></div><div><dt>Delivery</dt><dd>Single ES module</dd></div><div><dt>Evidence</dt><dd>December 26 benchmark results<br><span class="small" style="font-weight:400;color:var(--muted)">Local, synthetic workloads</span></dd></div></dl>
 </div>
 <div class="stats">
@@ -25,11 +25,30 @@
  <div class="stat"><strong>0.310 ms</strong><p>Move first keyed row to last</p><small>Historical XView5 median, 10,000 rows</small></div>
  <div class="stat"><strong>1 module</strong><p>No application build step</p><small>Native ES module alongside HTML and CSS</small></div>
 </div>
-<nav class="nav" aria-label="Case study sections"><a href="#architecture">Architecture</a><a href="#performance">Performance</a><a href="#optimization">Memory &amp; optimization</a><a href="#method">Method &amp; limits</a><a href="#demonstration">Demonstration</a></nav>
+<nav class="nav" aria-label="Case study sections"><a href="#origin">Origin</a><a href="#architecture">Architecture</a><a href="#performance">Performance</a><a href="#optimization">Memory &amp; optimization</a><a href="#method">Method &amp; limits</a><a href="#demonstration">Demonstration</a></nav>
+
+<section id="origin">
+ <p class="eyebrow">Business context</p><h2>One product, different customer experiences.</h2>
+ <p class="section-intro">XView originated at InfuseFlow. The product needed a way to customize portions of record detail screens for individual customers while keeping the underlying application common.</p>
+ <div class="split">
+  <div class="panel"><h3>The business problem</h3><p>Customer requirements differed, but creating a separate frontend build and release path for each customer would multiply the effort of evolving the product. The goal was to vary presentation without fragmenting the shared application logic.</p></div>
+  <div class="panel"><h3>The architectural decision</h3><p>Use a reverse proxy to deliver the appropriate customer-specific HTML template. Bind that template at runtime to the application's existing ViewModels and behavior, using ordinary HTML, JavaScript and CSS rather than a separate TypeScript-heavy build for each customization.</p></div>
+ </div>
+ <div class="panel subsection">
+  <h3>Runtime composition</h3>
+  <div class="flow" aria-label="A customer-specific request is routed by a reverse proxy to the appropriate HTML template, which binds at runtime to the shared application.">
+   <div class="node"><strong>Customer context</strong><span>Determine which record-detail presentation is needed.</span></div><div class="arrow" aria-hidden="true">→</div>
+   <div class="node"><strong>Reverse proxy</strong><span>Deliver the customer-specific HTML template.</span></div><div class="arrow" aria-hidden="true">→</div>
+   <div class="node"><strong>Runtime binding</strong><span>Connect the template to the shared ViewModel and actions.</span></div>
+  </div>
+  <div class="architecture-note"><strong>Design intent:</strong> customer-specific presentation, common application behavior. Customization need not become a separate product.</div>
+ </div>
+ <p class="note">XView4 emerged from that need. XView5 carries those principles forward into a generalized binding runtime, with explicit dependencies, stable collection identity and a deliberate resource lifecycle.</p>
+</section>
 
 <section id="architecture">
  <p class="eyebrow">Design</p><h2>Make the browser do the rendering.</h2>
- <p class="section-intro">The design question was whether a small, declarative binding runtime could support sophisticated data-intensive interfaces without requiring an application compiler, a virtual DOM or view logic embedded in the model.</p>
+ <p class="section-intro">That commercial requirement led to a broader design question: could a small declarative binding runtime support sophisticated, data-intensive interfaces without requiring a separate application compiler, a virtual DOM or view logic embedded in the model?</p>
  <div class="panel">
   <h3>Separation of concerns</h3><p>The view describes presentation and actions; the model owns state and behavior; services handle external work.</p>
   <div class="flow" aria-label="Architecture: HTML view connected through bindings to ViewModel, which invokes services">
