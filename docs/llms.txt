@@ -10,6 +10,7 @@ This reference describes the released minified artifact, not an unreleased branc
 - [Greeting example](https://odinhaus.github.io/xview5-showcase/examples/greeting.html)
 - [Tasks example](https://odinhaus.github.io/xview5-showcase/examples/tasks.html)
 - [Composition example](https://odinhaus.github.io/xview5-showcase/examples/composition.html)
+- [Multi-binding example](https://odinhaus.github.io/xview5-showcase/examples/multibinding.html)
 - [Live directory demo](https://odinhaus.github.io/xview5-showcase/#demonstration)
 - [License](https://odinhaus.github.io/xview5-showcase/lib/LICENSE)
 
@@ -68,6 +69,34 @@ Use ordinary HTML and the following literal XView5 syntax in trusted templates; 
 - `<x-view src="./workspace.html"></x-view>` + module script: standalone host. Template may have `<template x-datacontext="{#workspace}">` and named constructor declaration; host.view and host.ready() expose lifecycle.
 - `x-enabled`, `x-visible`, `x-focus`, `x-scroll`, `x-ref`: native directives. `{$element(search).value}` refers to `x-ref="search"`.
 - Bound attributes, class and style use regular HTML and CSS. Attribute/class/style values are data; validate appropriate values. `{{markup}}` binds trusted HTML recursively; `x-html="{markup}"` inserts trusted raw HTML without further binding.
+
+## Multi-binding (multiple reactive inputs)
+
+A binding can consume several independently observable paths in different logical contexts, nested expressions, named values and literals. It is not merely interpolating several text fragments.
+
+Given a registered Multiply converter, these forms are equivalent:
+
+```html
+<output>{[ {quantity}, {unitPrice} ]; converter=Multiply}</output>
+<output>{args=[{quantity}, {unitPrice}]; converter=Multiply}</output>
+<output>{quantity; converter=Multiply({unitPrice})}</output>
+
+<x-binding id="total" converter="Multiply">
+  <x-binding path="quantity"></x-binding>
+  <x-binding path="unitPrice"></x-binding>
+</x-binding>
+<output>{#total}</output>
+<output>{#total}</output>
+```
+
+- With a parent path, argument order is parent path value, child inputs (document order) or args entries (list order), then converter parentheses arguments. Without a path, the first child/list entry is the first input. Use either args or child inputs, not both. Use a typed literal node such as `<x-binding value="2" type="number"></x-binding>`, or a literal inside an input list. Child expressions may themselves specify converters, source, fallback and null.
+- A standalone named binding has one evaluation per declaring scope per recomputation; references share the result. Do not assume independent identical inline expressions share computed results. Names inside a repeat are private to each occurrence; names outside it are shared.
+- For nesting, `{[ {editingAllowed}, {locked; converter=Not} ]; converter=And}` applies Not to the second input then And to both. Use `x-enabled` for presentation gating only; services must enforce authorization.
+- For two-way multi-binding, provide an inverse for each converter stage. The inverse receives the typed or displayed new value and the current remaining arguments; writes affect ONLY the first writable source, not all inputs. Example: `Multiply: {modelToView:(q,p)=>q*p, viewToModel:(total,p)=>Number(total)/p}` (validate input and reject zero divisor in real code). Bind an editable field with `value="{#total; mode=twoWay; trigger=blur}"` to write quantity while unitPrice remains unchanged. A read-only first input or missing inverse cannot be made writable with mode=twoWay. Throw RangeError for invalid input.
+- Pipeline syntax: `{[ {quantity}, {unitPrice} ]; converter=Multiply | Fixed(2)}`. Additional stages consume the previous result plus their own parameters; reverse conversion runs in reverse order. Register custom converters; And, Or, Not are built in.
+- Test by changing each source individually, comparing inline and named results, testing nested input changes, and verifying that reversing alters only the first input. Dispose the mounted view and check subscriptions are released.
+
+[Runnable multi-binding example](https://odinhaus.github.io/xview5-showcase/examples/multibinding.html) · [Full guide](https://odinhaus.github.io/xview5-showcase/guide/#multi-binding-combine-observable-inputs)
 
 ## State and updates
 

@@ -230,6 +230,103 @@ Named bindings are lexical and reused within a compiled scope:
 
 The same Upper converter registration is required. A nested context or repeat can establish a new scope. Use `$parent`, `$parent(2)`, `$root`, `$ancestor(Type)` and `$scope(label)` for logical ancestry; declare scopes with `x-scope="label"`. Use `x-ref="search"` and `{$element(search).value}` for a referenced element's supported properties. `view.refs` exposes top-level refs.
 
+### Multi-binding: combine observable inputs
+
+Multi-binding is a first-class feature. A single binding can combine several independently changing inputs, with a synchronous converter producing the target value. Inputs can be ordinary paths, paths in other logical contexts, nested expressions, named values and literals. Unlike concatenating several interpolated strings, the converter receives the actual input values as arguments.
+
+For example, start with an Observable containing quantity and unitPrice, and register a Multiply converter. Either property can change the result:
+
+**Inline**
+
+```html
+<output>{[ {quantity}, {unitPrice} ]; converter=Multiply}</output>
+<!-- Equivalent alternative forms -->
+<output>{args=[{quantity}, {unitPrice}]; converter=Multiply}</output>
+<output>{quantity; converter=Multiply({unitPrice})}</output>
+```
+
+**Named, reusable declaration**
+
+```html
+<x-binding id="total" converter="Multiply">
+  <x-binding path="quantity"></x-binding>
+  <x-binding path="unitPrice"></x-binding>
+</x-binding>
+<output>{#total}</output>
+<p>Amount due: {#total}</p>
+```
+
+Both forms use the same binding grammar. The named result is evaluated within its declaration scope and shared by its consumers; two separate inline expressions may evaluate separately. Inside a repeated row, a named declaration belongs to that occurrence; outside the repeat, it can be shared by the rows.
+
+To mount the examples, import Observable and mount, construct `new Observable({ quantity: 2, unitPrice: 12.5 })` and register the converters below in `mount(host, template, model, { converters })`. The template is the trusted markup above.
+
+```js
+function number(text) {
+  const n = Number(text);
+  if (!String(text).trim() || !Number.isFinite(n) || n < 0)
+    throw RangeError("Enter a nonnegative number");
+  return n;
+}
+
+const converters = {
+  NumberValue: { modelToView: String, viewToModel: number },
+  Multiply: {
+    modelToView: (quantity, price) => quantity * price,
+    viewToModel: (total, price) => {
+      if (price <= 0) throw RangeError("Price must be positive");
+      return number(total) / price;
+    }
+  }
+};
+```
+
+**Reverse conversion**
+
+Because Multiply supplies viewToModel, the shared named result can also be used as an editable field:
+
+```html
+<input value="{#total; mode=twoWay; trigger=blur}">
+```
+
+Editing an amount of 50 at a unit price of 12.5 writes quantity = 4. It does not write to unitPrice. In a multi-binding, reverse conversion targets **only the first input**; other inputs are supplied as current parameters. A non-writable first input or a missing inverse prevents two-way binding. All stages of a converter pipeline need inverses to support reverse conversion. Throw RangeError for invalid input to keep the invalid draft and native validity feedback.
+
+**Nested bindings and shared conditions**
+
+Inputs can themselves be bindings with converters. For example, an editing rule uses two independently observable flags, not a computed field written for this one control:
+
+```html
+<input value="{notes}"
+       x-enabled="{[ {editingAllowed}, {locked; converter=Not} ]; converter=And}">
+```
+
+Or declare the condition once with child bindings and reuse it on multiple controls:
+
+```html
+<x-binding id="canEdit" converter="And">
+  <x-binding path="editingAllowed"></x-binding>
+  <x-binding path="locked" converter="Not"></x-binding>
+</x-binding>
+<input value="{notes}" x-enabled="{#canEdit}">
+<textarea value="{description}" x-enabled="{#canEdit}"></textarea>
+```
+
+Here Not is evaluated for locked, then And combines editingAllowed and the inverted flag. Both are built-in converters. These presentation conditions do not enforce service authorization.
+
+**Argument order and literal inputs**
+
+A parent path, if present, supplies the first argument. Child declarations supply subsequent arguments in document order (or use args=[...] in list order). Arguments in converter parentheses follow those inputs. Child expressions can have their own sources, converters, fallback or null values. Choose either args or child declarations; do not mix them. For instance, if you register a formatter named Fixed that accepts a number and a digit count:
+
+```html
+<x-binding id="formatted" path="#total" converter="Fixed">
+  <x-binding value="2" type="number"></x-binding>
+</x-binding>
+<output>{#formatted}</output>
+```
+
+The equivalent inline pipeline is `{[ {quantity}, {unitPrice} ]; converter=Multiply | Fixed(2)}`. Each stage receives the preceding result and its own parameters. A literal of type number, boolean or null is not a second reactive model property.
+
+[Run the multi-binding example](https://odinhaus.github.io/xview5-showcase/examples/multibinding.html) — change either source, edit the derived total to reverse-convert into quantity, and toggle the nested editing condition.
+
 Built-in directives include `x-enabled`, `x-visible`, `x-focus`, `x-scroll` and `x-ref`. Register custom directives under their x-attribute name in mount options. For example:
 
 ```js
@@ -314,6 +411,6 @@ This fragment assumes host, plan, model and the mount import already exist. read
 
 Only application-controlled, trusted strings may be used as HTML/templates, including raw `x-html`, double-brace bound markup and module imports. Normal single-brace text bindings are data, not HTML. Do not feed user-entered strings directly into template compilation or construct module URLs from untrusted input. Presentation directives do not implement authorization; enforce access in services. Dispose your application-owned subscriptions, projections and controllers explicitly.
 
-Run the three linked examples and exercise the [directory demonstration](https://odinhaus.github.io/xview5-showcase/#demonstration) before adding more complexity. For testing, await ready after mounting and flush after a synchronous mutation; check actual rendered text, write-back, row identity, subscriptions and disposal. Observe errors separately from timing. The distributed v0.1.0 module was qualified with Node state/reactivity checks and Chromium browser regressions; Firefox and WebKit were not qualified for this distribution. Historic benchmark figures were measured on earlier builds, not the minified release.
+Run the four linked examples and exercise the [directory demonstration](https://odinhaus.github.io/xview5-showcase/#demonstration) before adding more complexity. For testing, await ready after mounting and flush after a synchronous mutation; check actual rendered text, write-back, row identity, subscriptions and disposal. Observe errors separately from timing. The distributed v0.1.0 module was qualified with Node state/reactivity checks and Chromium browser regressions; Firefox and WebKit were not qualified for this distribution. Historic benchmark figures were measured on earlier builds, not the minified release.
 
 The released runtime is MIT-licensed. This guide documents its public interface; the editable framework and original internal test harness are not part of the distribution.

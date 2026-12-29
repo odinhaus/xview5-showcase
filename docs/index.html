@@ -11,7 +11,7 @@
 @media(max-width:850px){.wrap{padding:0 23px}.hero{grid-template-columns:1fr;padding:42px 0 30px;gap:18px}.hero-aside{display:grid;grid-template-columns:repeat(3,1fr);border-left:0;border-top:1px solid var(--line);padding:12px 0 0;gap:5px 16px}.hero-aside div{min-width:0}.stats{gap:8px}.stat{padding:17px}.stat strong{font-size:30px}.split,.method{grid-template-columns:1fr}.principles{gap:12px}.dataset{max-width:230px}.plot-head,.plot-row{grid-template-columns:88px minmax(100px,1fr) 73px 118px;gap:7px}.plot-row .range{font-size:10px}}
 @media(max-width:560px){.wrap{padding:0 16px}.top-inner{height:58px}.stats{grid-template-columns:1fr}.stat{display:grid;grid-template-columns:107px 1fr;gap:2px 14px;align-items:center;padding:14px}.stat strong{grid-row:span 2;font-size:31px}.stat p,.stat small{margin:0}.hero-aside{grid-template-columns:1fr 1fr}.hero-aside div:last-child{grid-column:1/-1}.hero p.lead{font-size:16px}.nav{gap:10px 16px}section{padding:34px 0}.panel{padding:17px}.flow{grid-template-columns:1fr;gap:3px}.arrow{transform:rotate(90deg);height:20px}.principles,.insight-grid{grid-template-columns:1fr}.evidence-title{display:block}.dataset{text-align:left;max-width:none;margin-top:6px}.plot-head,.plot-row{grid-template-columns:74px minmax(85px,1fr) 64px;gap:4px}.plot-head div:last-child,.plot-row .range{display:none}.plot-row .name{font-size:12px}.plot-row .value{font-size:12px}.mem-row{grid-template-columns:70px minmax(0,1fr) 63px;gap:7px;font-size:12px}.mem-static,.mem-binding{font-size:10px}.delta-row{grid-template-columns:76px minmax(70px,1fr) 54px;font-size:12px}.delta-scale{margin-left:86px;margin-right:64px}.memory-detail{gap:8px}.bigdelta{font-size:25px}.tab td,.tab th{padding:8px 7px}}
 @media print{body{background:white;font-size:12px}.wrap{max-width:100%;padding:0 16px}.top-inner{height:40px}.hero{padding:22px 0;grid-template-columns:1.6fr 1fr}.hero p.lead{font-size:14px}h1{font-size:40px}h2{font-size:25px}.nav,.controls{display:none}section{padding:21px 0}.panel,.stat{box-shadow:none;break-inside:avoid}.stats{padding-bottom:15px}.section-intro{font-size:13px;margin-bottom:10px}.split,.method{grid-template-columns:1fr 1fr}.print-only{display:block}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.tab{font-size:10px}.table-scroll{overflow:visible}}
-.example-code{background:#f3f6f4;border:1px solid var(--line);border-radius:7px;padding:15px 17px;margin:14px 0;overflow:auto;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}.example-code code{font:inherit}
+.example-code{background:#f3f6f4;border:1px solid var(--line);border-radius:7px;padding:15px 17px;margin:14px 0;overflow:auto;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}.example-code code{font:inherit}#multi-binding .split>div{min-width:0}
 </style>
 <link rel="stylesheet" href="demo/directory.css">
 </head>
@@ -95,6 +95,24 @@
 &lt;p&gt;{remaining} remaining&lt;/p&gt;</code></pre><a href="examples/tasks.html">Run example</a></div>
  <div class="panel"><h3>Compose a presentation</h3><p>Change the source to switch the HTML; change the context to select a record. Templates can come from trusted URLs or application-owned markup.</p><pre class="example-code"><code>&lt;x-view src=&quot;{editorTemplate}&quot;
         context=&quot;{person}&quot;&gt;&lt;/x-view&gt;</code></pre><a href="examples/composition.html">Run example</a></div>
+ </div>
+ <div class="panel subsection" id="multi-binding">
+  <h3>Multi-binding — combine observable inputs.</h3>
+  <p>One target can depend on several reactive properties, including nested expressions and values in different contexts. Write it inline, or give the same computation a name and reuse the result.</p>
+  <div class="split subsection">
+   <div><h3>Inline</h3><pre class="example-code"><code>&lt;output&gt;
+  {[ {quantity}, {unitPrice} ]; converter=Multiply}
+&lt;/output&gt;</code></pre></div>
+   <div><h3>Named and reusable</h3><pre class="example-code"><code>&lt;x-binding id=&quot;total&quot; converter=&quot;Multiply&quot;&gt;
+  &lt;x-binding path=&quot;quantity&quot;&gt;&lt;/x-binding&gt;
+  &lt;x-binding path=&quot;unitPrice&quot;&gt;&lt;/x-binding&gt;
+&lt;/x-binding&gt;
+&lt;output&gt;{#total}&lt;/output&gt;
+&lt;p&gt;Amount due: {#total}&lt;/p&gt;</code></pre></div>
+  </div>
+  <p>Pass the converter to mount via its converters option:</p>
+  <pre class="example-code"><code>const converters = { Multiply: (quantity, unitPrice) =&gt; quantity * unitPrice };</code></pre>
+  <p>With an inverse, editing the result writes back to the first input only. <a href="examples/multibinding.html">Run the example</a> · <a href="guide/#multi-binding-combine-observable-inputs">Multi-binding reference</a></p>
  </div>
  <p class="note"><a href="guide/"><strong>Programming guide</strong></a> · <a href="llms.txt">Agent reference (plain text)</a> · <a href="lib/xview5.min.js" download="xview5.min.js">Download runtime</a></p>
 </section>

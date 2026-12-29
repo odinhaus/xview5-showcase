@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-binding · XView5</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f8f6;color:#202b2d;font:15px/1.6 system-ui,sans-serif;max-width:850px;margin:0 auto;padding:28px 20px}a{color:#226762;text-underline-offset:3px}h1{line-height:1.15;letter-spacing:-.04em}h2{font-size:18px;margin:0 0 10px}.lead,.note{color:#5b686a}.panel{background:#fff;border:1px solid #d9e1de;border-radius:10px;padding:20px;margin:20px 0}.inputs,.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}label.field{display:flex;flex-direction:column;gap:5px;font-weight:550}input:not([type=checkbox]){width:100%;font:inherit;border:1px solid #9baea7;border-radius:5px;padding:8px 10px;background:white;color:inherit}input:disabled{background:#f0f2f0;color:#687574}input:focus-visible{outline:3px solid #76b8aa;outline-offset:2px}.results{margin:18px 0}.results>div{padding:12px;background:#f1f5f2;border:1px solid #d9e1de;border-radius:6px}.results small{display:block;color:#5b686a}.results output{font-size:24px;font-weight:650;color:#226762;word-break:break-word}.note{font-size:13px}.checks{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px}pre{background:#f1f5f2;overflow:auto;border:1px solid #d9e1de;border-radius:6px;padding:12px;font:13px/1.6 ui-monospace,monospace}@media(max-width:420px){.panel{padding:16px}.inputs,.results{grid-template-columns:1fr}}
+</style></head><body>
+<a href="../guide/#multi-binding-combine-observable-inputs">← XView5 guide</a>
+<h1>Multi-binding</h1>
+<p class="lead">Two input properties, one derived value. Change either number, then edit the calculated total. The editing rule below combines two Boolean inputs through nested bindings.</p>
+<div id="app"></div>
+<template id="invoice">
+ <div class="panel">
+  <h2>Shared calculation</h2>
+  <div class="inputs">
+   <label class="field">Quantity<input id="quantity" inputmode="decimal" value="{quantity; converter=NumberValue}"></label>
+   <label class="field">Unit price<input id="unit-price" inputmode="decimal" value="{unitPrice; converter=NumberValue}"></label>
+  </div>
+  <x-binding id="total" converter="Multiply">
+    <x-binding path="quantity"></x-binding>
+    <x-binding path="unitPrice"></x-binding>
+  </x-binding>
+  <div class="results" aria-live="polite">
+   <div><small>Inline result</small><output id="inline-total">{[ {quantity}, {unitPrice} ]; converter=Multiply}</output></div>
+   <div><small>Named result</small><output id="named-total">{#total}</output></div>
+  </div>
+  <label class="field">Edit the total (commits on blur)<input id="reverse-total" inputmode="decimal" value="{#total; mode=twoWay; trigger=blur}"></label>
+  <p class="note">The same named result feeds both its display and this editor. Reverse conversion changes quantity, not unit price; a zero unit price has no valid inverse.</p>
+ </div>
+ <div class="panel">
+  <h2>Nested editing condition</h2>
+  <x-binding id="canEdit" converter="And">
+    <x-binding path="editingAllowed"></x-binding>
+    <x-binding path="locked" converter="Not"></x-binding>
+  </x-binding>
+  <div class="checks">
+   <label><input type="checkbox" id="allowed" checked="{editingAllowed}"> Editing allowed</label>
+   <label><input type="checkbox" id="locked" checked="{locked}"> Locked</label>
+  </div>
+  <label class="field">Notes (inline condition)
+   <input id="inline-rule" value="{notes}" x-enabled="{[ {editingAllowed}, {locked; converter=Not} ]; converter=And}">
+  </label>
+  <label class="field">Notes (named condition)
+   <input id="named-rule" value="{notes}" x-enabled="{#canEdit}">
+  </label>
+  <p class="note">Both editors use the same observable notes value and the equivalent rule. This is presentation gating, not service authorization.</p>
+ </div>
+</template>
+<script type="module">
+import { Observable, compile, mount } from "../lib/xview5.min.js";
+
+function number(text) {
+  const n = Number(text);
+  if (!String(text).trim() || !Number.isFinite(n) || n < 0)
+    throw RangeError("Enter a nonnegative number");
+  return n;
+}
+
+const converters = {
+  NumberValue: { modelToView: String, viewToModel: number },
+  Multiply: {
+    modelToView: (quantity, price) => quantity * price,
+    viewToModel: (total, price) => {
+      if (price <= 0) throw RangeError("Price must be positive");
+      return number(total) / price;
+    }
+  }
+};
+
+const model = new Observable({
+  quantity: 2, unitPrice: 12.5,
+  editingAllowed: true, locked: false, notes: "Sample note"
+});
+const view = mount(document.querySelector("#app"),
+  compile(document.querySelector("#invoice")), model, { converters });
+await view.ready();
+if (view.errors.length) throw view.errors[0];
+</script>
+<p><a href="https://github.com/odinhaus/xview5-showcase/blob/main/docs/examples/multibinding.html">View complete example source</a> · <a href="../#usage">Case study</a></p>
+</body></html>

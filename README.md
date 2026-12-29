@@ -8,7 +8,7 @@ A browser-native MVVM framework built around ordinary HTML, JavaScript and CSS.
 
 [Programming guide](GUIDE.md) · [Web guide](https://odinhaus.github.io/xview5-showcase/guide/) · [Agent reference](docs/llms.txt) · [Live examples](https://odinhaus.github.io/xview5-showcase/#usage)
 
-Start with a single HTML file, a native ES module and an Observable. The guide includes complete runnable examples for two-way binding, list editing and runtime view composition.
+Start with a single HTML file, a native ES module and an Observable. The guide includes complete runnable examples for two-way binding, [multi-binding](https://odinhaus.github.io/xview5-showcase/examples/multibinding.html), list editing and runtime view composition.
 
 ## Origin: one product, different customer experiences
 

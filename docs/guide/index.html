@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>XView5 programming guide</title><style>body{margin:0;background:#f7f8f6;color:#202b2d;font:15px/1.65 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}a{color:#226762;text-underline-offset:3px}a:hover{color:#385b72}.top{border-bottom:1px solid #d9e1de}.top div{max-width:1120px;margin:auto;padding:18px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.layout{max-width:1120px;margin:auto;padding:42px 24px 70px;display:grid;grid-template-columns:205px minmax(0,1fr);gap:42px}nav{align-self:start;position:sticky;top:18px;display:flex;flex-direction:column;gap:9px;font-size:13px}nav a{text-decoration:none}main{min-width:0;max-width:850px}h1,h2,h3{font-weight:650;letter-spacing:-.035em;line-height:1.18}h1{font-size:clamp(34px,5vw,48px);margin:0 0 12px}h2{font-size:27px;border-top:1px solid #d9e1de;padding-top:32px;margin:38px 0 12px;scroll-margin-top:14px}p{margin:10px 0 15px}pre{padding:16px 18px;border:1px solid #d9e1de;background:#fff;border-radius:8px;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;overflow:auto;tab-size:2}code{font: .88em ui-monospace,SFMono-Regular,Consolas,monospace;background:#edf1ef;padding:1px 3px;border-radius:3px}pre code{font:inherit;background:transparent;padding:0}table{border-collapse:collapse;width:100%;font-size:13px;display: block;overflow:auto}th,td{text-align:left;border-bottom:1px solid #d9e1de;padding:10px;vertical-align:top}th{background:#e6edeb}td code{overflow-wrap:anywhere}tbody tr:nth-child(odd){background:#fff}.footer{border-top:1px solid #d9e1de;padding:20px 24px;font-size:12px;color:#5b686a;text-align:center}@media(max-width:780px){.layout{display:block;padding:26px 18px 45px}nav{position:static;display:grid;grid-template-columns:1fr 1fr;padding-bottom:20px;margin-bottom:24px;border-bottom:1px solid #d9e1de}.top div{padding:14px 18px}h2{font-size:24px}}
 </style></head>
 <body><header class="top"><div><strong>Bill Blondin / XView5</strong><a href="../">Return to case study</a><a href="../llms.txt">Agent reference</a></div></header>
-<div class="layout"><nav aria-label="Guide sections"><a href="#1-get-started">1. Get started</a><a href="#2-binding-syntax">2. Binding syntax</a><a href="#3-observable-state">3. Observable state</a><a href="#4-collections-and-repeated-views">4. Collections and repeated views</a><a href="#5-compose-views-at-runtime">5. Compose views at runtime</a><a href="#6-converters-names-and-directives">6. Converters, names and directives</a><a href="#7-data-mapping-and-asynchronous-actions">7. Data mapping and asynchronous actions</a><a href="#8-mount-synchronize-inspect-and-dispose">8. Mount, synchronize, inspect and dispose</a><a href="#9-security-and-validation">9. Security and validation</a></nav><main><h1 id="xview5-programming-guide">XView5 programming guide</h1>
+<div class="layout"><nav aria-label="Guide sections"><a href="#1-get-started">1. Get started</a><a href="#2-binding-syntax">2. Binding syntax</a><a href="#3-observable-state">3. Observable state</a><a href="#4-collections-and-repeated-views">4. Collections and repeated views</a><a href="#5-compose-views-at-runtime">5. Compose views at runtime</a><a href="#6-converters-names-and-directives">6. Converters, names and directives</a><a href="#multi-binding-combine-observable-inputs" style="padding-left:12px">↳ Multi-binding</a><a href="#7-data-mapping-and-asynchronous-actions">7. Data mapping and asynchronous actions</a><a href="#8-mount-synchronize-inspect-and-dispose">8. Mount, synchronize, inspect and dispose</a><a href="#9-security-and-validation">9. Security and validation</a></nav><main><h1 id="xview5-programming-guide">XView5 programming guide</h1>
 <p>Version 0.1.0 · A browser-native MVVM runtime</p>
 <p>XView5 connects ordinary HTML to observable JavaScript objects. Keep
 presentation in the template, business and presentation state in the
@@ -319,6 +319,106 @@ ancestry; declare scopes with <code>x-scope="label"</code>. Use
 <code>x-ref="search"</code> and <code>{$element(search).value}</code>
 for a referenced element's supported properties. <code>view.refs</code>
 exposes top-level refs.</p>
+<h3 id="multi-binding-combine-observable-inputs">Multi-binding: combine
+observable inputs</h3>
+<p>Multi-binding is a first-class feature. A single binding can combine
+several independently changing inputs, with a synchronous converter
+producing the target value. Inputs can be ordinary paths, paths in other
+logical contexts, nested expressions, named values and literals. Unlike
+concatenating several interpolated strings, the converter receives the
+actual input values as arguments.</p>
+<p>For example, start with an Observable containing quantity and
+unitPrice, and register a Multiply converter. Either property can change
+the result:</p>
+<p><strong>Inline</strong></p>
+<pre class="html"><code>&lt;output&gt;{[ {quantity}, {unitPrice} ]; converter=Multiply}&lt;/output&gt;
+&lt;!-- Equivalent alternative forms --&gt;
+&lt;output&gt;{args=[{quantity}, {unitPrice}]; converter=Multiply}&lt;/output&gt;
+&lt;output&gt;{quantity; converter=Multiply({unitPrice})}&lt;/output&gt;</code></pre>
+<p><strong>Named, reusable declaration</strong></p>
+<pre class="html"><code>&lt;x-binding id=&quot;total&quot; converter=&quot;Multiply&quot;&gt;
+  &lt;x-binding path=&quot;quantity&quot;&gt;&lt;/x-binding&gt;
+  &lt;x-binding path=&quot;unitPrice&quot;&gt;&lt;/x-binding&gt;
+&lt;/x-binding&gt;
+&lt;output&gt;{#total}&lt;/output&gt;
+&lt;p&gt;Amount due: {#total}&lt;/p&gt;</code></pre>
+<p>Both forms use the same binding grammar. The named result is
+evaluated within its declaration scope and shared by its consumers; two
+separate inline expressions may evaluate separately. Inside a repeated
+row, a named declaration belongs to that occurrence; outside the repeat,
+it can be shared by the rows.</p>
+<p>To mount the examples, import Observable and mount, construct
+<code>new Observable({ quantity: 2, unitPrice: 12.5 })</code> and
+register the converters below in
+<code>mount(host, template, model, { converters })</code>. The template
+is the trusted markup above.</p>
+<pre class="js"><code>function number(text) {
+  const n = Number(text);
+  if (!String(text).trim() || !Number.isFinite(n) || n &lt; 0)
+    throw RangeError(&quot;Enter a nonnegative number&quot;);
+  return n;
+}
+
+const converters = {
+  NumberValue: { modelToView: String, viewToModel: number },
+  Multiply: {
+    modelToView: (quantity, price) =&gt; quantity * price,
+    viewToModel: (total, price) =&gt; {
+      if (price &lt;= 0) throw RangeError(&quot;Price must be positive&quot;);
+      return number(total) / price;
+    }
+  }
+};</code></pre>
+<p><strong>Reverse conversion</strong></p>
+<p>Because Multiply supplies viewToModel, the shared named result can
+also be used as an editable field:</p>
+<pre class="html"><code>&lt;input value=&quot;{#total; mode=twoWay; trigger=blur}&quot;&gt;</code></pre>
+<p>Editing an amount of 50 at a unit price of 12.5 writes quantity = 4.
+It does not write to unitPrice. In a multi-binding, reverse conversion
+targets <strong>only the first input</strong>; other inputs are supplied
+as current parameters. A non-writable first input or a missing inverse
+prevents two-way binding. All stages of a converter pipeline need
+inverses to support reverse conversion. Throw RangeError for invalid
+input to keep the invalid draft and native validity feedback.</p>
+<p><strong>Nested bindings and shared conditions</strong></p>
+<p>Inputs can themselves be bindings with converters. For example, an
+editing rule uses two independently observable flags, not a computed
+field written for this one control:</p>
+<pre class="html"><code>&lt;input value=&quot;{notes}&quot;
+       x-enabled=&quot;{[ {editingAllowed}, {locked; converter=Not} ]; converter=And}&quot;&gt;</code></pre>
+<p>Or declare the condition once with child bindings and reuse it on
+multiple controls:</p>
+<pre class="html"><code>&lt;x-binding id=&quot;canEdit&quot; converter=&quot;And&quot;&gt;
+  &lt;x-binding path=&quot;editingAllowed&quot;&gt;&lt;/x-binding&gt;
+  &lt;x-binding path=&quot;locked&quot; converter=&quot;Not&quot;&gt;&lt;/x-binding&gt;
+&lt;/x-binding&gt;
+&lt;input value=&quot;{notes}&quot; x-enabled=&quot;{#canEdit}&quot;&gt;
+&lt;textarea value=&quot;{description}&quot; x-enabled=&quot;{#canEdit}&quot;&gt;&lt;/textarea&gt;</code></pre>
+<p>Here Not is evaluated for locked, then And combines editingAllowed
+and the inverted flag. Both are built-in converters. These presentation
+conditions do not enforce service authorization.</p>
+<p><strong>Argument order and literal inputs</strong></p>
+<p>A parent path, if present, supplies the first argument. Child
+declarations supply subsequent arguments in document order (or use
+args=[...] in list order). Arguments in converter parentheses follow
+those inputs. Child expressions can have their own sources, converters,
+fallback or null values. Choose either args or child declarations; do
+not mix them. For instance, if you register a formatter named Fixed that
+accepts a number and a digit count:</p>
+<pre class="html"><code>&lt;x-binding id=&quot;formatted&quot; path=&quot;#total&quot; converter=&quot;Fixed&quot;&gt;
+  &lt;x-binding value=&quot;2&quot; type=&quot;number&quot;&gt;&lt;/x-binding&gt;
+&lt;/x-binding&gt;
+&lt;output&gt;{#formatted}&lt;/output&gt;</code></pre>
+<p>The equivalent inline pipeline is
+<code>{[ {quantity}, {unitPrice} ]; converter=Multiply | Fixed(2)}</code>.
+Each stage receives the preceding result and its own parameters. A
+literal of type number, boolean or null is not a second reactive model
+property.</p>
+<p><a
+href="https://odinhaus.github.io/xview5-showcase/examples/multibinding.html">Run
+the multi-binding example</a> — change either source, edit the derived
+total to reverse-convert into quantity, and toggle the nested editing
+condition.</p>
 <p>Built-in directives include <code>x-enabled</code>,
 <code>x-visible</code>, <code>x-focus</code>, <code>x-scroll</code> and
 <code>x-ref</code>. Register custom directives under their x-attribute
@@ -466,7 +566,7 @@ compilation or construct module URLs from untrusted input. Presentation
 directives do not implement authorization; enforce access in services.
 Dispose your application-owned subscriptions, projections and
 controllers explicitly.</p>
-<p>Run the three linked examples and exercise the <a
+<p>Run the four linked examples and exercise the <a
 href="https://odinhaus.github.io/xview5-showcase/#demonstration">directory
 demonstration</a> before adding more complexity. For testing, await
 ready after mounting and flush after a synchronous mutation; check
