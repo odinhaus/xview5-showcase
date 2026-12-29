@@ -35,7 +35,7 @@ Timing results were less conclusive: pooled median full disposal time fell 15.6%
 
 ## Case study
 
-[Detailed interactive case study (HTML)](docs/index.html) — architecture, comparisons, heap analysis, methodology and a practical demonstration concept. Download and open the HTML in a browser to use the interactive plots.
+[View the interactive case study](https://odinhaus.github.io/xview5-showcase/) — architecture, interactive benchmark comparisons, heap analysis, methodology and a practical demonstration concept.
 
 [Aggregate benchmark data](data/benchmark-results.json) — reported medians, observed ranges, paired changes and per-occurrence memory estimates used for the visualizations.
 
