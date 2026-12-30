@@ -12,11 +12,21 @@ Start with a single HTML file, a native ES module and an Observable. The guide i
 
 ## Origin: one product, different customer experiences
 
-XView originated at InfuseFlow, where a commercial application needed to support customer-specific portions of record detail screens. The business problem was how to accommodate those differences without maintaining a separate application or release pipeline for every customer.
+XView began with a commercial problem at InfuseFlow. We had a common healthcare application, but customers wanted different versions of individual sections of their record detail screens. Our original TypeScript frontend accumulated customer-specific conditional code. Over time, it became increasingly difficult to change one customer's experience without having to reason about everyone else's. Maintaining separate builds for each customer would have created a different version of the same problem.
 
-The approach was to use a reverse proxy to deliver the appropriate customer-specific HTML template, then bind it at runtime to the application's existing ViewModels and behavior. Presentation could vary while the shared product remained common. Ordinary HTML, JavaScript and CSS also offered a simpler authoring experience than requiring each customization to participate in a TypeScript-heavy build process.
+I built XView4 alongside a custom reverse proxy. Rather than embedding every customer variation in the shared application, the proxy could select the appropriate HTML template, ViewModel, or both, based on configuration. If only the layout differed, we could deliver a different template against the existing ViewModel. If behavior differed, we could deliver a different ViewModel as well. The application assembled these pieces at runtime using ordinary HTML, JavaScript and CSS.
 
-XView4 emerged from that need. XView5 develops the same architectural idea into a more general browser-native MVVM framework, with a single ES module, reusable template instructions, targeted DOM updates and scoped ownership of bindings and dynamically composed views.
+### From engineering work to support work
+
+At InfuseFlow, we took the idea further. Views and ViewModel definitions could be represented as data and associated with individual states in the application's workflow system. An administrative interface allowed the support team to configure the supported variations instead of asking engineering to implement each one in shared application code.
+
+This was before generative AI. The important result wasn't just a simpler frontend framework; it was a change in who could deliver a customer-specific solution. Engineering could focus on improving the common product while support could address more of the customers' individual workflow requirements.
+
+### Why this matters for teams and agents
+
+An independently composed view and its ViewModel form a small, well-defined unit of engineering work. Developers can work on related changes within that boundary, with shared interfaces rather than an ever-growing set of customer-specific conditions. The same architectural property is useful when coordinating AI agents: each can work on a bounded piece of an application while the broader product remains coherent.
+
+XView5 carries those lessons forward into a general browser-native MVVM framework. It provides reusable template instructions, targeted DOM updates and scoped ownership of bindings and dynamically composed views in a single ES module. InfuseFlow's reverse proxy, workflow engine and administrative interface were application-specific; they are not components of the XView5 distribution.
 
 ## Architecture
 
