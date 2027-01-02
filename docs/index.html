@@ -32,6 +32,30 @@
 <meta name="twitter:description" content="From InfuseFlow customer customization to a lightweight MVVM framework, with interactive examples and measured performance tradeoffs.">
 <meta name="twitter:image" content="https://odinhaus.github.io/xview5-showcase/social-preview.png">
 <meta name="twitter:image:alt" content="XView5. Reactivity without a virtual DOM.">
+<script>
+  // Limit analytics to page navigation and explicit portfolio link events.
+  window.portfolioAnalyticsBeforeSend = function (type, payload) {
+    const clean = (value, keepCampaign) => {
+      if (!value || typeof value !== "string") return value;
+      try {
+        const absolute = /^[a-z][a-z0-9+.-]*:/i.test(value);
+        const url = new URL(value, location.origin);
+        const campaign = new URLSearchParams();
+        if (keepCampaign) for (const key of ["utm_source", "utm_medium", "utm_campaign"]) {
+          const v = url.searchParams.get(key);
+          if (v && /^[a-z0-9_-]{1,48}$/i.test(v)) campaign.set(key, v);
+        }
+        url.search = campaign.toString();
+        url.hash = "";
+        return absolute ? url.href : url.pathname + url.search;
+      } catch { return ""; }
+    };
+    if (payload.url) payload.url = clean(payload.url, true);
+    if (payload.referrer) payload.referrer = clean(payload.referrer, false);
+    return payload;
+  };
+</script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="5476a5a6-6863-439f-a144-50c47664eb97" data-domains="odinhaus.github.io" data-do-not-track="true" data-exclude-hash="true" data-before-send="portfolioAnalyticsBeforeSend"></script>
 </head>
 <body>
 <header class="top"><div class="wrap top-inner"><span class="brand">Bill Blondin <span style="color:var(--muted);font-weight:400">/ Engineering portfolio</span></span></div></header>
@@ -257,7 +281,7 @@
  </ol>
  <p>All plotted values are from the recorded reports, not new measurements. Historical comparisons and X507 paired results are intentionally kept separate.</p>
 </section>
-<footer class="footer">XView5 case study · Bill Blondin</footer>
+<footer class="footer">XView5 case study · Bill Blondin<small style="display:block;flex-basis:100%;font-size:.78em;opacity:.85">Cookie-free traffic analytics via <a href="https://umami.is/privacy">Umami</a>.</small></footer>
 </main>
 <script id="evidence-data" type="application/json">{"historical":{"1000":[{"framework":"XView5","medians":[31.65,0.385,1.875,0.198,0.36,0.11,18.09],"ranges":["17.030–39.520","0.185–0.895","0.615–4.865","0.140–0.320","0.110–0.945","0.080–0.150","7.920–133.445"]},{"framework":"React","medians":[11.78,17.325,2.242,1.17,0.625,1.513,7.697],"ranges":["6.605–21.180","10.955–22.995","0.795–4.270","0.765–6.750","0.515–2.370","0.375–2.215","3.140–10.085"]},{"framework":"Vue","medians":[11.082,56.117,2.33,3.132,2.253,2.458,3.55],"ranges":["6.735–13.385","24.360–74.895","1.735–7.435","2.520–10.340","1.860–13.425","1.650–7.440","2.775–6.430"]},{"framework":"Angular","medians":[10.053,6.737,0.468,5.872,0.37,4.018,3.808],"ranges":["5.710–14.565","2.410–20.060","0.260–1.320","4.520–12.495","0.290–3.320","3.435–4.565","2.305–7.945"]},{"framework":"Solid","medians":[10.293,0.198,0.425,0.52,0.193,0.17,2.397],"ranges":["7.810–17.670","0.115–5.310","0.335–3.450","0.230–4.965","0.105–1.195","0.085–1.970","1.740–7.170"]},{"framework":"Svelte","medians":[14.255,0.435,0.675,12.133,3.755,2.885,5.808],"ranges":["10.120–73.685","0.255–3.085","0.515–1.070","2.410–38.510","1.770–4.230","2.255–4.090","4.245–8.030"]}],"10000":[{"framework":"XView5","medians":[217.407,0.335,6.047,0.31,0.275,0.13,93.573],"ranges":["130.475–330.290","0.170–0.440","5.055–13.760","0.150–0.410","0.170–0.450","0.115–0.170","79.175–144.130"]},{"framework":"React","medians":[240.085,108.597,12.293,9.182,6.182,5.565,44.55],"ranges":["184.170–621.930","60.115–264.035","8.875–21.425","5.990–23.250","3.560–18.600","3.320–13.520","41.010–59.880"]},{"framework":"Vue","medians":[49.892,504.665,35.96,40.545,34.06,33.322,33.483],"ranges":["41.265–65.485","331.785–1196.535","28.750–46.490","36.150–61.305","19.805–66.235","19.930–48.145","22.195–43.830"]},{"framework":"Angular","medians":[50.555,38.922,3.782,531.553,3.388,362.217,33.648],"ranges":["37.985–86.640","31.550–73.385","3.650–8.825","491.465–607.505","2.485–11.045","279.605–413.850","26.905–42.235"]},{"framework":"Solid","medians":[67.72,0.133,3.152,3.125,1.607,1.465,23.655],"ranges":["50.515–77.395","0.100–0.200","2.835–5.155","1.925–6.020","0.840–2.850","0.895–23.125","17.165–31.005"]},{"framework":"Svelte","medians":[153.468,6.058,7.008,90.64,65.245,81.727,56.13],"ranges":["115.420–216.865","2.040–8.420","4.840–17.360","62.265–182.615","49.680–109.325","45.635–179.750","25.805–113.165"]}]},"x507":{"1000":[{"operation":"populate","original":"20.085 (9.640–102.990)","hybrid":"19.988 (8.745–35.525)","change":-0.5,"pairs":"16/20"},{"operation":"single20","original":"0.263 (0.140–2.120)","hybrid":"0.280 (0.125–4.625)","change":6.7,"pairs":"9/20"},{"operation":"batch10pct","original":"0.788 (0.340–7.760)","hybrid":"0.657 (0.305–7.345)","change":-16.5,"pairs":"11/20"},{"operation":"move","original":"0.158 (0.085–2.140)","hybrid":"0.138 (0.060–0.300)","change":-12.7,"pairs":"14/20"},{"operation":"insert","original":"0.195 (0.110–0.795)","hybrid":"0.155 (0.095–0.405)","change":-20.5,"pairs":"14/20"},{"operation":"remove","original":"0.083 (0.045–0.205)","hybrid":"0.075 (0.025–0.155)","change":-9.1,"pairs":"10/20"},{"operation":"clear","original":"9.785 (6.905–20.250)","hybrid":"8.158 (6.240–17.170)","change":-16.6,"pairs":"13/20"},{"operation":"dispose","original":"8.128 (5.650–44.110)","hybrid":"7.375 (6.315–11.275)","change":-9.3,"pairs":"6/10"}],"10000":[{"operation":"populate","original":"247.615 (176.540–529.375)","hybrid":"241.095 (122.185–698.985)","change":-2.6,"pairs":"15/20"},{"operation":"single20","original":"0.208 (0.130–0.895)","hybrid":"0.215 (0.125–2.705)","change":3.6,"pairs":"11/20"},{"operation":"batch10pct","original":"10.552 (5.370–47.680)","hybrid":"7.785 (4.895–73.005)","change":-26.2,"pairs":"13/20"},{"operation":"move","original":"0.217 (0.145–5.510)","hybrid":"0.180 (0.115–0.460)","change":-17.2,"pairs":"13/20"},{"operation":"insert","original":"0.268 (0.190–2.075)","hybrid":"0.265 (0.180–3.705)","change":-0.9,"pairs":"11/20"},{"operation":"remove","original":"0.140 (0.115–0.910)","hybrid":"0.130 (0.105–0.405)","change":-7.1,"pairs":"12/20"},{"operation":"clear","original":"102.852 (77.925–317.760)","hybrid":"109.053 (85.405–185.900)","change":6,"pairs":"9/20"},{"operation":"dispose","original":"133.798 (71.650–222.565)","hybrid":"112.895 (71.800–173.820)","change":-15.6,"pairs":"7/10"}]},"memory":[["Text","1,289 → 871","847 → 679","9 → 4","2 → 1"],["Attribute","1,398 → 841","897 → 647","9 → 4","2 → 1"],["Three distinct fields","3,947 → 1,807","2,460 → 1,466","27 → 10","6 → 1"],["Same field three times","3,171 → 1,055","1,721 → 717","21 → 4","6 → 1"],["One model repeated throughout","2,845 → 730","1,386 → 374","~18 → ~1","6 → 1"],["Converter","1,978 → 1,966","1,265 → 1,265","16 → 16","2 → 2"],["Input","2,063 → 2,049","1,573 → 1,571","19 → 19","3 → 3"]]}
 </script>
